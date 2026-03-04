@@ -1,6 +1,3 @@
-/* =========================================
-   FONDO Y ESTRUCTURA GENERAL
-   ========================================= */
 #vanta-bg {
     position: fixed;
     top: 0;
@@ -10,66 +7,102 @@
     z-index: -1;
     overflow: hidden;
 }
+    #vanta-bg::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse 600px 300px at 15% 10%, rgba(255,255,255,0.30) 0%, transparent 70%), radial-gradient(ellipse 400px 200px at 85% 70%, rgba(180,230,255,0.20) 0%, transparent 70%);
+        pointer-events: none;
+    }
 
 .footer, .container {
     position: relative;
     z-index: 1;
 }
 
+/* =====================================
+              CONTENIDO PRINCIPAL 
+   ========================================= */
 main.pb-3 {
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.28);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.65);
     padding: 2rem;
-    border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(60, 120, 200, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.90), inset 0 -1px 0 rgba(255, 255, 255, 0.20);
+    margin-top: 16px;
+    margin-bottom: 16px;
 }
 
-/*  =========================================
-   NAVBAR BASE
-   =========================================*/
-.navbar, .footer {
+/* =========================================
+                  NAVBAR
+   ========================================= */
+.navbar {
     position: relative;
-    z-index: 1;
-    background: linear-gradient(to bottom, white 0%, rgba(255, 255, 255, 0.85) 100%) !important;
-    border-bottom: 1px solid #1a4469;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    z-index: 10;
+    background: rgba(255, 255, 255, 0.22) !important;
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: none !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.60) !important;
+    box-shadow: 0 4px 24px rgba(60, 120, 200, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
-.navbar-brand {
-    color: #1a4469 !important;
-    text-shadow: 0 1px 2px rgba(255,255,255,0.8);
-    font-weight: bold;
-}
-
-/*=========================================
-   ESTILO AERO BASE PARA BOTONES
-   =========================================*/
-.navbar .nav-link {
-    border: 1px solid rgba(0,0,0,0.3);
-    border-radius: 4px;
-    color: white !important;
-    margin: 0 3px;
-    padding: 8px 16px !important;
-    font-weight: normal;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 1px 2px rgba(0,0,0,0.3);
-    transition: all 0.2s ease;
-    position: relative;
-    overflow: hidden;
-}
-    .navbar .nav-link::before {
+    .navbar::before {
         content: '';
         position: absolute;
         top: 0;
         left: 0;
         right: 0;
         height: 50%;
-        background: linear-gradient(to bottom, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 100%);
-        border-radius: 4px 4px 0 0;
+        background: linear-gradient(to bottom, rgba(255,255,255,0.35) 0%, transparent 100%);
+        border-radius: inherit;
         pointer-events: none;
+        z-index: 0;
     }
 
-/* =========================================
-   COLORES INDIVIDUALES POR ID
-   =========================================*/
+    .navbar > * {
+        position: relative;
+        z-index: 1;
+    }
+
+.navbar-brand {
+    font-weight: 900;
+    font-size: 1.5rem;
+    background: linear-gradient(135deg, #1a4469, #2a80d4, #1a4469);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 1px 6px rgba(40,120,220,0.3));
+    text-shadow: none;
+}
+
+.navbar .nav-link {
+    border: 1px solid rgba(0, 0, 0, 0.20);
+    border-radius: 20px;
+    color: white !important;
+    margin: 0 3px;
+    padding: 7px 18px !important;
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.50), inset 0 -1px 0 rgba(0, 0, 0, 0.10), 0 2px 6px rgba(0, 0, 0, 0.20);
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+    .navbar .nav-link::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 52%;
+        background: linear-gradient(to bottom, rgba(255, 255, 255, 0.50) 0%, rgba(255, 255, 255, 0.10) 100%);
+        border-radius: 20px 20px 0 0;
+        pointer-events: none;
+    }
 
 #btn-inicio {
     background: linear-gradient(to bottom, #6fb3f0 0%, #3080e0 50%, #2060a0 100%);
@@ -77,13 +110,13 @@ main.pb-3 {
 
     #btn-inicio:hover {
         background: linear-gradient(to bottom, #80c0ff 0%, #4090f0 50%, #3070c0 100%);
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 0 8px rgba(100,180,255,0.6), 0 1px 2px rgba(0,0,0,0.3);
-        border-color: #2060a0;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 0 12px rgba(100,180,255,0.65), 0 2px 4px rgba(0,0,0,0.25);
+        transform: translateY(-1px);
     }
 
     #btn-inicio:active, #btn-inicio.active {
         background: linear-gradient(to bottom, #2060a0 0%, #3080e0 50%, #4090f0 100%);
-        box-shadow: inset 0 2px 4px rgba(0,0,0,0.4), 0 1px 0 rgba(255,255,255,0.2);
+        box-shadow: inset 0 2px 5px rgba(0,0,0,0.4), 0 1px 0 rgba(255,255,255,0.2);
         transform: translateY(1px);
     }
 
@@ -93,13 +126,13 @@ main.pb-3 {
 
     #btn-misLibros:hover {
         background: linear-gradient(to bottom, #80e090 0%, #50b060 50%, #409050 100%);
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 0 8px rgba(100,255,150,0.6), 0 1px 2px rgba(0,0,0,0.3);
-        border-color: #308040;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 0 12px rgba(100,255,150,0.65), 0 2px 4px rgba(0,0,0,0.25);
+        transform: translateY(-1px);
     }
 
     #btn-misLibros:active, #btn-misLibros.active {
         background: linear-gradient(to bottom, #308040 0%, #40a050 50%, #50b060 100%);
-        box-shadow: inset 0 2px 4px rgba(0,0,0,0.4), 0 1px 0 rgba(255,255,255,0.2);
+        box-shadow: inset 0 2px 5px rgba(0,0,0,0.4), 0 1px 0 rgba(255,255,255,0.2);
         transform: translateY(1px);
     }
 
@@ -109,55 +142,143 @@ main.pb-3 {
 
     #navbarScrollingDropdown:hover {
         background: linear-gradient(to bottom, #ffb070 0%, #f09050 50%, #d07040 100%);
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 0 8px rgba(255,150,100,0.6), 0 1px 2px rgba(0,0,0,0.3);
-        border-color: #c06030;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 0 12px rgba(255,150,100,0.65), 0 2px 4px rgba(0,0,0,0.25);
+        transform: translateY(-1px);
     }
 
     #navbarScrollingDropdown:active {
         background: linear-gradient(to bottom, #c06030 0%, #e08040 50%, #f09050 100%);
-        box-shadow: inset 0 2px 4px rgba(0,0,0,0.4), 0 1px 0 rgba(255,255,255,0.2);
+        box-shadow: inset 0 2px 5px rgba(0,0,0,0.4), 0 1px 0 rgba(255,255,255,0.2);
         transform: translateY(1px);
     }
 
-/* =========================================
-   BOTON DE BUSQUEDA
-   =========================================*/
+.dropdown-menu {
+    background: rgba(220, 240, 255, 0.45) !important;
+    backdrop-filter: blur(20px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.70) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 8px 32px rgba(60, 120, 200, 0.20), inset 0 1px 0 rgba(255,255,255,0.85) !important;
+    padding: 6px !important;
+}
+
+.dropdown-item {
+    border-radius: 10px;
+    font-weight: 600;
+    color: #1a4469;
+    transition: background 0.15s ease;
+}
+
+    .dropdown-item:hover {
+        background: rgba(255, 255, 255, 0.55) !important;
+        color: #1a4469;
+    }
+
 .navbar .btn-outline-success {
     background: linear-gradient(to bottom, #70d080 0%, #40a050 50%, #308040 100%);
-    border: 1px solid rgba(0,0,0,0.3);
-    border-radius: 4px;
+    border: 1px solid rgba(0,0,0,0.20);
+    border-radius: 20px;
     color: white !important;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 1px 2px rgba(0,0,0,0.3);
+    font-weight: 700;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.50), 0 2px 6px rgba(0,0,0,0.20);
     transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
 }
+
+    .navbar .btn-outline-success::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 50%;
+        background: linear-gradient(to bottom, rgba(255,255,255,0.45), transparent);
+        border-radius: 20px 20px 0 0;
+        pointer-events: none;
+    }
 
     .navbar .btn-outline-success:hover {
         background: linear-gradient(to bottom, #80e090 0%, #50b060 50%, #409050 100%);
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 0 8px rgba(100,255,150,0.6);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 0 12px rgba(100,255,150,0.60);
+        transform: translateY(-1px);
         color: white !important;
-        border-color: #308040;
     }
 
     .navbar .btn-outline-success:active {
         background: linear-gradient(to bottom, #308040 0%, #40a050 50%, #50b060 100%);
-        box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);
+        box-shadow: inset 0 2px 5px rgba(0,0,0,0.4);
+        transform: translateY(1px);
+    }
+
+.navbar .form-control {
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.70);
+    background: rgba(255, 255, 255, 0.40);
+    backdrop-filter: blur(8px);
+    color: #1a3a5c;
+    font-weight: 600;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.10);
+    transition: all 0.25s ease;
+}
+
+    .navbar .form-control::placeholder {
+        color: rgba(26,68,105,0.55);
+    }
+
+    .navbar .form-control:focus {
+        background: rgba(255, 255, 255, 0.60);
+        border-color: rgba(100, 180, 255, 0.80);
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.10), 0 0 0 3px rgba(100,180,255,0.25);
+        color: #1a3a5c;
+        outline: none;
     }
 
 /* =========================================
-   INPUT DE BÚSQUEDA
+                    FOOTER
    ========================================= */
-.navbar .form-control {
-    border-radius: 4px;
-    border: 1px solid #1a4469;
-    box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+.footer {
+    background: rgba(255,255,255,0.20) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid rgba(255,255,255,0.55) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.80);
+    color: rgba(26,68,105,0.80);
+    font-weight: 600;
 }
 
-    .navbar .form-control:focus {
-        border-color: #4090f0;
-        box-shadow: inset 0 2px 4px rgba(0,0,0,0.2), 0 0 5px rgba(100,180,255,0.5);
+    .footer a {
+        color: #1a4469;
+        font-weight: 700;
     }
 
-/* ========================================
-    ESTILOS LAYOUT FEED 
-   =======================================*/
+        .footer a:hover {
+            color: #2a80d4;
+            text-decoration: underline;
+        }
+
+/* =========================================
+                  SCROLLBAR
+   ========================================= */
+::-webkit-scrollbar {
+    width: 9px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.15);
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(to bottom, #6fb3f0, #3080e0);
+    border-radius: 8px;
+    border: 2px solid rgba(255,255,255,0.4);
+}
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(to bottom, #80c0ff, #4090f0);
+    }
+
+/* =========================================
+             ESTILOS LAYOUT FEED
+   ========================================= */
