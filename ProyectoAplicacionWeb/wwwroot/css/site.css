@@ -181,6 +181,7 @@ main.pb-3 {
     color: white !important;
     font-weight: 700;
     text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+    text-align:center;
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.50), 0 2px 6px rgba(0,0,0,0.20);
     transition: all 0.2s ease;
     position: relative;
@@ -236,27 +237,103 @@ main.pb-3 {
     }
 
 /* =========================================
-                    FOOTER
+                    FOOTERs
    ========================================= */
 .footer {
-    background: rgba(255,255,255,0.20) !important;
+    background: rgba(255, 255, 255, 0.20) !important;
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border-top: 1px solid rgba(255,255,255,0.55) !important;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.80);
-    color: rgba(26,68,105,0.80);
+    border-top: 1px solid rgba(255, 255, 255, 0.55) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.80);
+    color: rgba(26, 68, 105, 0.80);
     font-weight: 600;
+    padding: 1.2rem 0 0.8rem !important;
+    line-height: 1.2;
 }
 
-    .footer a {
-        color: #1a4469;
-        font-weight: 700;
+.footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 1rem;
+    align-items: start;
+}
+
+.footer-links h4 {
+    color: #1a4469;
+    font-size: 0.95rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 2px solid rgba(112, 208, 128, 0.5);
+    display: inline-block;
+}
+
+.footer-links ul {
+    list-style-type: none;
+    list-style-position: inside;
+    padding-left: 0.3rem;
+    margin: 0;
+}
+
+.footer-links li {
+    margin-bottom: 2px;
+    padding-left: 0.2rem;
+    font-size: 0.85rem;
+    line-height: 1.2;
+}
+
+.footer a {
+    color: #1a4469;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    font-size: 0.85rem;
+    display: inline;
+    line-height: 1.2;
+}
+
+    .footer a:hover {
+        color: #2a80d4;
+        text-decoration: underline;
+        text-shadow: 0 0 8px rgba(42, 128, 212, 0.3);
     }
 
-        .footer a:hover {
-            color: #2a80d4;
-            text-decoration: underline;
-        }
+.footer-socials {
+    display: flex;
+    gap: 6px;
+    margin-top: 0.5rem;
+}
+
+.social-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.7), rgba(255,255,255,0.4));
+    border: 1px solid rgba(255,255,255,0.8);
+    border-radius: 16px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #1a4469;
+    text-decoration: none;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 3px 10px rgba(60,120,200,0.15);
+    transition: all 0.2s ease;
+}
+
+    .social-icon:hover {
+        transform: translateY(-2px);
+        background: linear-gradient(to bottom, rgba(111,179,240,0.6), rgba(48,128,224,0.4));
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 6px 16px rgba(100,180,255,0.4);
+    }
+
+.footer-bottom {
+    text-align: center;
+    padding-top: 1rem;
+    margin-top: 1rem;
+    border-top: 1px solid rgba(255,255,255,0.5);
+    color: rgba(26,68,105,0.7);
+    font-size: 0.8rem;
+}
 
 /* =========================================
                   SCROLLBAR
@@ -279,6 +356,3 @@ main.pb-3 {
         background: linear-gradient(to bottom, #80c0ff, #4090f0);
     }
 
-/* =========================================
-             ESTILOS LAYOUT FEED
-   ========================================= */

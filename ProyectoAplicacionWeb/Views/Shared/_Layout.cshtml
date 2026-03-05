@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/ProyectoAplicacionWeb.styles.css" asp-append-version="true" />
 </head>
+<!-- Cambiar diseño del navbar para que sea resposive-->
 <body>
     <div id="vanta-bg"></div>
     <header>
@@ -41,6 +42,12 @@
                         <input class="form-control me-2" type="search" placeholder="Buscar" aria-label="Search">
                         <button class="btn btn-outline-success" type="submit">Buscar</button>
                     </form>
+                    <li class="nav-item">
+                        <a class="nav-link disabled" href="#" tabindex="-1" aria-disabled="true" id="btn-miPerfil">Mi Perfil</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link disabled" href="#" tabindex="-1" aria-disabled="true" id="btn-notificaciones">Notificaciones</a>
+                    </li>
                 </div>
             </div>
         </nav>
@@ -52,11 +59,32 @@
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
+    <footer class="footer">
         <div class="container">
-            &copy; 2026 - LitLoop - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <div class="footer-grid">
+                <div class="footer-links">
+                    <h4>Comunidad</h4>
+                    <ul>
+                        <li><a asp-controller="Home" asp-action="About">Sobre LitSurf</a></li>
+                        <li><a href="https://github.com/makoo0837/LitSurf_ProyectoAW.git">Repositorio GitHub</a></li>
+                        <li><a asp-controller="Support" asp-action="Index">Ayuda</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a asp-controller="Home" asp-action="Privacy">Privacidad</a></li>
+                        <li><a href="mailto:contacto@litsurf.com">Contacto</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; @DateTime.Now.Year - LitSurf.</p>
+            </div>
         </div>
     </footer>
+
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
@@ -75,7 +103,7 @@
                     minHeight: 200.00,
                     minWidth: 200.00,
                     highlightColor: 0x518194,
-                    midtoneColor: 0x214ad6,
+                    midtoneColor: 0x4e8fda,
                     lowlightColor: 0x3e7db9,
                     baseColor: 0xabc5dd,
 
