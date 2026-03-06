@@ -21,6 +21,10 @@ namespace ProyectoAplicacionWeb.Controllers
         {
             return View();
         }
+        public IActionResult Recomendaciones()
+        {
+            return View();
+        }
         public IActionResult Privacy()
         {
             return View();
