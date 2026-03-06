@@ -17,7 +17,10 @@ namespace ProyectoAplicacionWeb.Controllers
         {
             return View();
         }
-
+        public IActionResult MisLibros()
+        {
+            return View();
+        }
         public IActionResult Privacy()
         {
             return View();
