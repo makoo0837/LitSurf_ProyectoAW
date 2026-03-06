@@ -1,59 +1,66 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - LitLoop</title>
+    <title>@ViewData["Title"] - LitSurf</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/ProyectoAplicacionWeb.styles.css" asp-append-version="true" />
 </head>
-<!-- Cambiar diseño del navbar para que sea resposive-->
 <body>
     <div id="vanta-bg"></div>
+
     <header>
-        <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <nav class="navbar navbar-expand-lg navbar-light">
             <div class="container-fluid">
-                <a class="navbar-brand" href="#">LitSurf</a>
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">LitSurf</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarScroll" aria-controls="navbarScroll" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
+                
                 <div class="collapse navbar-collapse" id="navbarScroll">
-                    <ul class="navbar-nav me-auto my-2 my-lg-0 navbar-nav-scroll" style="--bs-scroll-height: 100px;">
+                    <ul class="navbar-nav me-auto my-2 my-lg-0 navbar-nav-scroll">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index" id="btn-inicio">Inicio</a>
+                            <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" 
+                               asp-controller="Home" asp-action="Index" id="btn-inicio">Inicio</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index" id="btn-misLibros">Mis Libros</a>
+                            <a class="nav-link" asp-controller="Books" asp-action="Index" id="btn-misLibros">Mis Libros</a>
                         </li>
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="navbarScrollingDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                Link
+                                Explorar
                             </a>
                             <ul class="dropdown-menu" aria-labelledby="navbarScrollingDropdown">
-                              
+                                <li><a class="dropdown-item" asp-controller="Catalog" asp-action="Index">Catálogo</a></li>
+                                <li><a class="dropdown-item" asp-controller="Recommendations" asp-action="Index">Recomendados</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" asp-controller="Community" asp-action="Index">Comunidad</a></li>
                             </ul>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link disabled" href="#" tabindex="-1" aria-disabled="true">Link</a>
-                        </li>
                     </ul>
-                    <form class="d-flex">
-                        <input class="form-control me-2" type="search" placeholder="Buscar" aria-label="Search">
-                        <button class="btn btn-outline-success" type="submit">Buscar</button>
-                    </form>
-                    <li class="nav-item">
-                        <a class="nav-link disabled" href="#" tabindex="-1" aria-disabled="true" id="btn-miPerfil">Mi Perfil</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link disabled" href="#" tabindex="-1" aria-disabled="true" id="btn-notificaciones">Notificaciones</a>
-                    </li>
+
+                   
+                    <div class="d-flex align-items-center gap-2">
+                        <form class="d-flex" asp-controller="Search" asp-action="Index" method="get">
+                            <input class="form-control me-2" type="search" name="q" placeholder="Buscar libros..." aria-label="Search">
+                            <button class="btn btn-outline-success" type="submit">Buscar</button>
+                        </form>
+                        
+                        <a class="nav-link" asp-controller="Profile" asp-action="Index" id="btn-miPerfil">Mi Perfil</a>
+                        <a class="nav-link position-relative" asp-controller="Notifications" asp-action="Index" id="btn-notificaciones">
+                            Notificaciones
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">
+                                3
+                            </span>
+                        </a>
+                    </div>
                 </div>
             </div>
         </nav>
     </header>
 
-    <div class="container">
+    <div class="container py-4">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
@@ -62,11 +69,12 @@
     <footer class="footer">
         <div class="container">
             <div class="footer-grid">
+
                 <div class="footer-links">
                     <h4>Comunidad</h4>
                     <ul>
                         <li><a asp-controller="Home" asp-action="About">Sobre LitSurf</a></li>
-                        <li><a href="https://github.com/makoo0837/LitSurf_ProyectoAW.git">Repositorio GitHub</a></li>
+                        <li><a href="https://github.com/makoo0837/LitSurf_ProyectoAW.git" target="_blank">Repositorio GitHub</a></li>
                         <li><a asp-controller="Support" asp-action="Index">Ayuda</a></li>
                     </ul>
                 </div>
@@ -74,16 +82,18 @@
                     <h4>Legal</h4>
                     <ul>
                         <li><a asp-controller="Home" asp-action="Privacy">Privacidad</a></li>
+                        <li><a asp-controller="Terms" asp-action="Index">Términos</a></li>
                         <li><a href="mailto:contacto@litsurf.com">Contacto</a></li>
                     </ul>
                 </div>
+           
             </div>
+            
             <div class="footer-bottom">
-                <p>&copy; @DateTime.Now.Year - LitSurf.</p>
+                <p>&copy; @DateTime.Now.Year - LitSurf. Todos los derechos reservados.</p>
             </div>
         </div>
     </footer>
-
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
@@ -106,7 +116,6 @@
                     midtoneColor: 0x4e8fda,
                     lowlightColor: 0x3e7db9,
                     baseColor: 0xabc5dd,
-
                     blurFactor: 0.80
                 });
             }
