@@ -1,0 +1,193 @@
+﻿@{
+    ViewData["Title"] = "Comunidad";
+    <link rel="stylesheet" href="~/css/estiloComunidad.css" asp-append-version="true" />
+}
+
+<div class="com-wrap">
+    <div class="com-header">
+        <h1 class="com-title">Comunidad</h1>
+        <p class="com-sub">Lo que estan leyendo tus amigos</p>
+    </div>
+
+    <div class="com-filters">
+        <button class="com-filter-btn active" onclick="filterActivity(this, 'todos')">Todos</button>
+        <button class="com-filter-btn" onclick="filterActivity(this, 'termino')">Terminaron</button>
+        <button class="com-filter-btn" onclick="filterActivity(this, 'empezo')">Empezaron</button>
+        <button class="com-filter-btn" onclick="filterActivity(this, 'resena')">Reseñas</button>
+        <button class="com-filter-btn" onclick="filterActivity(this, 'agrego')">Agregaron</button>
+    </div>
+
+    <div class="com-feed" id="comFeed">
+
+        <div class="af-item" data-type="termino">
+            <div class="af-avatar cv-2"></div>
+            <div class="af-content">
+                <div class="af-text">
+                    <span class="af-name">Sofia M.</span> termino de leer
+                    <span class="af-book">Piranesi</span> y le dio 5 estrellas
+                </div>
+                <div class="af-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                <div class="af-review-preview">
+                    "Una novela que te envuelve completamente. La narrativa es unica y el mundo que construye Clarke es fascinante."
+                </div>
+                <div class="af-meta">
+                    <span class="af-time">hace 2 horas</span>
+                    <button class="btn-af btn-af-like">Me gusta</button>
+                    <button class="btn-af btn-af-comment">Comentar</button>
+                </div>
+            </div>
+            <div class="af-thumb cv-5">
+                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="Piranesi" class="cover-img" />
+            </div>
+        </div>
+
+        <div class="af-item" data-type="agrego">
+            <div class="af-avatar cv-3"></div>
+            <div class="af-content">
+                <div class="af-text">
+                    <span class="af-name">Diego R.</span> agrego
+                    <span class="af-book">The Way of Kings</span> a su librero Por leer
+                </div>
+                <div class="af-meta">
+                    <span class="af-time">hace 5 horas</span>
+                    <button class="btn-af btn-af-like">Me gusta</button>
+                    <button class="btn-af btn-af-comment">Comentar</button>
+                </div>
+            </div>
+            <div class="af-thumb cv-3">
+                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="The Way of Kings" class="cover-img" />
+            </div>
+        </div>
+
+        <div class="af-item" data-type="resena">
+            <div class="af-avatar cv-7"></div>
+            <div class="af-content">
+                <div class="af-text">
+                    <span class="af-name">Camila V.</span> escribio una resena de
+                    <span class="af-book">James</span>
+                </div>
+                <div class="af-stars">&#9733;&#9733;&#9733;&#9733;&#9734;</div>
+                <div class="af-review-preview">
+                    "Percival Everett reescribe la historia con una voz poderosa. Obligatorio para cualquier amante de la literatura."
+                </div>
+                <div class="af-meta">
+                    <span class="af-time">hace 8 horas</span>
+                    <button class="btn-af btn-af-like">Me gusta</button>
+                    <button class="btn-af btn-af-comment">Comentar</button>
+                </div>
+            </div>
+            <div class="af-thumb cv-6">
+                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="James" class="cover-img" />
+            </div>
+        </div>
+
+        <div class="af-item" data-type="empezo">
+            <div class="af-avatar cv-5"></div>
+            <div class="af-content">
+                <div class="af-text">
+                    <span class="af-name">Andres K.</span> empezo a leer
+                    <span class="af-book">Fourth Wing</span>
+                </div>
+                <div class="af-meta">
+                    <span class="af-time">ayer</span>
+                    <button class="btn-af btn-af-like">Me gusta</button>
+                    <button class="btn-af btn-af-comment">Comentar</button>
+                </div>
+            </div>
+            <div class="af-thumb cv-4">
+                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="Fourth Wing" class="cover-img" />
+            </div>
+        </div>
+
+        <div class="af-item" data-type="termino">
+            <div class="af-avatar cv-1"></div>
+            <div class="af-content">
+                <div class="af-text">
+                    <span class="af-name">Luisa P.</span> termino de leer
+                    <span class="af-book">Pachinko</span> y le dio 4 estrellas
+                </div>
+                <div class="af-stars">&#9733;&#9733;&#9733;&#9733;&#9734;</div>
+                <div class="af-meta">
+                    <span class="af-time">ayer</span>
+                    <button class="btn-af btn-af-like">Me gusta</button>
+                    <button class="btn-af btn-af-comment">Comentar</button>
+                </div>
+            </div>
+            <div class="af-thumb cv-7">
+                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="Pachinko" class="cover-img" />
+            </div>
+        </div>
+
+        <div class="af-item" data-type="agrego">
+            <div class="af-avatar cv-4"></div>
+            <div class="af-content">
+                <div class="af-text">
+                    <span class="af-name">Martin G.</span> agrego
+                    <span class="af-book">The Dispossessed</span> a su librero Favoritos
+                </div>
+                <div class="af-meta">
+                    <span class="af-time">hace 2 dias</span>
+                    <button class="btn-af btn-af-like">Me gusta</button>
+                    <button class="btn-af btn-af-comment">Comentar</button>
+                </div>
+            </div>
+            <div class="af-thumb cv-1">
+                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="The Dispossessed" class="cover-img" />
+            </div>
+        </div>
+
+        <div class="af-item" data-type="empezo">
+            <div class="af-avatar cv-6"></div>
+            <div class="af-content">
+                <div class="af-text">
+                    <span class="af-name">Valeria T.</span> empezo a leer
+                    <span class="af-book">Braiding Sweetgrass</span>
+                </div>
+                <div class="af-meta">
+                    <span class="af-time">hace 2 dias</span>
+                    <button class="btn-af btn-af-like">Me gusta</button>
+                    <button class="btn-af btn-af-comment">Comentar</button>
+                </div>
+            </div>
+            <div class="af-thumb cv-2">
+                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="Braiding Sweetgrass" class="cover-img" />
+            </div>
+        </div>
+
+        <div class="af-item" data-type="resena">
+            <div class="af-avatar cv-2"></div>
+            <div class="af-content">
+                <div class="af-text">
+                    <span class="af-name">Sofia M.</span> escribio una resena de
+                    <span class="af-book">Klara and the Sun</span>
+                </div>
+                <div class="af-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                <div class="af-review-preview">
+                    "Ishiguro logra algo imposible: hacerte querer a un robot. Una historia sobre la humanidad contada desde afuera."
+                </div>
+                <div class="af-meta">
+                    <span class="af-time">hace 3 dias</span>
+                    <button class="btn-af btn-af-like">Me gusta</button>
+                    <button class="btn-af btn-af-comment">Comentar</button>
+                </div>
+            </div>
+            <div class="af-thumb cv-5">
+                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="Klara and the Sun" class="cover-img" />
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterActivity(btn, type) {
+            document.querySelectorAll('.com-filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            document.querySelectorAll('.af-item').forEach(item => {
+                item.style.display = (type === 'todos' || item.dataset.type === type) ? '' : 'none';
+            });
+        }
+    </script>
+}

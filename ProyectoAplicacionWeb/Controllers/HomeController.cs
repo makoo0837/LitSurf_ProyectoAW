@@ -25,6 +25,14 @@ namespace ProyectoAplicacionWeb.Controllers
         {
             return View();
         }
+        public IActionResult Comunidad()
+        {
+            return View();
+        }
+        public IActionResult Explorar()
+        {
+            return View();
+        }
         public IActionResult Privacy()
         {
             return View();
