@@ -6,7 +6,7 @@ Aplicación web de seguimiento de lectura desarrollada en **ASP.NET Core 8 MVC**
 
 ## Autor
 
-**m**  
+**Regina Pérez**  
 Curso: Diseño de Aplicaciones Web  
 Unidad 1 — Avance de Proyecto
 
@@ -16,7 +16,7 @@ Unidad 1 — Avance de Proyecto
 
 - ASP.NET Core 8 MVC
 - Razor Views (.cshtml)
-- HTML5 / CSS3 / JavaScript (vanilla)
+- HTML5 / CSS3 / JavaScript
 - Bootstrap (base)
 - Google Fonts — Exo 2 y Nunito
 - Vanta.js (efecto de fondo animado)
@@ -45,7 +45,10 @@ ProyectoAplicacionWeb/
 │   ├── Home/
 │   │   ├── Index.cshtml
 │   │   ├── MisLibros.cshtml
+|   |   ├── Comunidad.cshtml
+|   |   ├── Tendencias.cshtml
 │   │   └── Recomendaciones.cshtml
+|   |   
 │   └── Shared/
 │       ├── _Layout.cshtml
 │       ├── _ViewImports.cshtml
@@ -69,7 +72,7 @@ Se eligió el estilo visual Frutiger Aero (popular en interfaces de los 2000s) c
 Se definieron 4 paletas personalizadas como variables CSS en `site.css`, permitiendo consistencia visual en todas las vistas sin depender de los colores por defecto de Bootstrap.
 
 **Separación de estilos por vista**  
-Cada vista tiene su propio archivo CSS cargado mediante `@section Styles`, evitando conflictos y manteniendo el código organizado.
+Cada vista tiene su propio archivo CSS.
 
 **JavaScript solo para UI**  
 Los scripts incluidos controlan únicamente la interfaz (filtros, tabs, ordenamiento visual) sin lógica de negocio, siguiendo la separación de responsabilidades del patrón MVC.
@@ -98,8 +101,11 @@ git clone https://github.com/makoo0837/LitSurf_ProyectoAW.git
 - [x] Layout principal con navbar y fondo animado
 - [x] Vista Index — feed con libros en progreso y recomendaciones
 - [x] Vista Mis Libros — tabla con libreros y filtros
-- [x] Vista Recomendaciones — grid con filtros por género
-- [ ] Vista Comunidad
+- [x] Vista Recomendaciones
+- [x] Vista Tendencias - con posibilidad de mejora
+- [x] Vista Comunidad
+- [ ] Vista de Perfil
+- [ ] Vista de Notificaciones
 - [ ] Integración con base de datos
 - [ ] Autenticación de usuarios
 - [ ] CRUD de libros y libreros
