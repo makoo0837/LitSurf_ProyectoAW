@@ -1,9 +1,21 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using System.Text;
+using ProyectoAplicacionWeb.Models.LitSurf;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
+
+//poner el builder de la base de datos
+builder.Services.AddDbContext<LitSurfContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("Name=ConnectionStrings:dbContext")));
+
 var app = builder.Build();
+
+
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
