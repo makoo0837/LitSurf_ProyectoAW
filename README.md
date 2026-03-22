@@ -9,6 +9,7 @@ Aplicación web de seguimiento de lectura desarrollada en **ASP.NET Core 8 MVC**
 **Regina Pérez**  
 Curso: Diseño de Aplicaciones Web  
 Unidad 1 — Avance de Proyecto
+Unidad 2 - 
 
 ---
 
@@ -106,7 +107,8 @@ git clone https://github.com/makoo0837/LitSurf_ProyectoAW.git
 - [x] Vista Comunidad
 - [ ] Vista de Perfil
 - [ ] Vista de Notificaciones
-- [ ] Integración con base de datos
+- [x] Integración con base de datos
+- [ ] Vistas de controladores
 - [ ] Autenticación de usuarios
 - [ ] CRUD de libros y libreros
 - [ ] Sistema de reseñas y calificaciones
