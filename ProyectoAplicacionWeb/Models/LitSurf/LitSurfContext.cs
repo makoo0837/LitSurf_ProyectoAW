@@ -236,6 +236,9 @@ public partial class LitSurfContext : DbContext
             entity.Property(e => e.Name)
                 .HasMaxLength(100)
                 .IsUnicode(false);
+            entity.Property(e => e.PasswordHash)
+                .HasMaxLength(255)
+                .IsUnicode(false);
             entity.Property(e => e.UserType)
                 .HasMaxLength(20)
                 .IsUnicode(false);
