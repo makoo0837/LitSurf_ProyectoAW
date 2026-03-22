@@ -21,6 +21,8 @@ public partial class User
 
     public DateTime CreatedAt { get; set; }
 
+    public string PasswordHash { get; set; } = null!;
+
     public virtual ICollection<Activity> Activities { get; set; } = new List<Activity>();
 
     public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();
