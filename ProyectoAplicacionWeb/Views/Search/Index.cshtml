@@ -1,0 +1,56 @@
+﻿@model IEnumerable<ProyectoAplicacionWeb.Models.DTO.BookIndexDto>
+
+@{
+    ViewData["Title"] = "Resultados de búsqueda";
+    string query = ViewBag.Query ?? "";
+}
+
+<h2>Resultados para: <em>"@query"</em></h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info mt-3">
+        No se encontraron libros para <strong>"@query"</strong>.
+    </div>
+}
+else
+{
+    <p class="text-muted">@Model.Count() resultado(s) encontrado(s)</p>
+
+    <div class="row row-cols-1 row-cols-md-3 g-4 mt-2">
+        @foreach (var libro in Model)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    @if (!string.IsNullOrEmpty(libro.Cover))
+                    {
+                        <img src="@libro.Cover"
+                             class="card-img-top"
+                             style="height:200px; object-fit:cover;"
+                             alt="@libro.BookName" />
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title">@libro.BookName</h5>
+                        <p class="card-text">
+                            <strong>Autor:</strong> @libro.AuthorName <br />
+                            <strong>Género:</strong> @libro.GenreName <br />
+                            <strong>Editorial:</strong> @libro.EditorialName
+                        </p>
+                    </div>
+                    <div class="card-footer">
+                        <a asp-controller="Books"
+                               asp-action="Details"
+                               asp-route-id="@libro.BookId"
+                               class="btn btn-sm btn-outline-primary">
+                            Ver detalles
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<div class="mt-4">
+    <a asp-controller="Home" asp-action="Index">← Volver al inicio</a>
+</div>

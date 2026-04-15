@@ -1,0 +1,60 @@
+﻿@model ProyectoAplicacionWeb.Models.DTO.BookInfoDTO
+
+@{
+    ViewData["Title"] = "Resultado de búsqueda";
+}
+
+<h1>Información del libro</h1>
+<p class="text-muted">
+    Datos obtenidos desde el webservice de
+    <strong>Open Library API</strong>
+</p>
+
+<div class="card" style="max-width: 700px;">
+    <div class="row g-0">
+
+        @if (!string.IsNullOrEmpty(Model.CoverUrl))
+        {
+            <div class="col-md-3 d-flex align-items-center justify-content-center p-3">
+                <img src="@Model.CoverUrl"
+                     class="img-fluid rounded"
+                     alt="Portada de @Model.Title" />
+            </div>
+        }
+
+        <div class="col-md-9">
+            <div class="card-body">
+                <h4 class="card-title">@Model.Title</h4>
+
+                <table class="table table-borderless table-sm">
+                    <tr>
+                        <th>Autor</th>
+                        <td>@Model.Author</td>
+                    </tr>
+                    <tr>
+                        <th>Editorial</th>
+                        <td>@Model.Publisher</td>
+                    </tr>
+                    <tr>
+                        <th>Páginas</th>
+                        <td>@Model.Pages</td>
+                    </tr>
+                    <tr>
+                        <th>ISBN</th>
+                        <td>@Model.Isbn</td>
+                    </tr>
+                </table>
+
+                <div class="d-flex gap-2 mt-3">
+                    <a asp-action="Create" class="btn btn-success">
+                        + Agregar a mi catálogo
+                    </a>
+                    <a asp-action="BuscarIsbn" class="btn btn-outline-secondary">
+                        Buscar otro
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

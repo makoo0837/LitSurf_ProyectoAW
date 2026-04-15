@@ -42,8 +42,13 @@
 
                    
                     <div class="d-flex align-items-center gap-2">
+                        <!-- ✅ Apunta a SearchController, action Index, parámetro "q" -->
                         <form class="d-flex" asp-controller="Search" asp-action="Index" method="get">
-                            <input class="form-control me-2" type="search" name="q" placeholder="Buscar libros..." aria-label="Search">
+                            <input class="form-control me-2"
+                                   type="search"
+                                   name="q"
+                                   placeholder="Buscar libros..."
+                                   aria-label="Search" />
                             <button class="btn btn-outline-success" type="submit">Buscar</button>
                         </form>
                         

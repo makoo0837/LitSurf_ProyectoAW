@@ -1,11 +1,13 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using ProyectoAplicacionWeb.Models.DTO;
+using ProyectoAplicacionWeb.Models.LitSurf;
+using ProyectoAplicacionWeb.Services;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using ProyectoAplicacionWeb.Models.LitSurf;
 
 namespace ProyectoAplicacionWeb.Controllers
 {
@@ -13,16 +15,33 @@ namespace ProyectoAplicacionWeb.Controllers
     {
         private readonly LitSurfContext _context;
 
-        public BooksController(LitSurfContext context)
+        private readonly OpenLibraryService _openLibrary;
+
+        public BooksController(LitSurfContext context, OpenLibraryService openLibrary)
         {
             _context = context;
+            _openLibrary = openLibrary;
         }
 
         // GET: Books
         public async Task<IActionResult> Index()
         {
-            var litSurfContext = _context.Books.Include(b => b.Author).Include(b => b.Editorial).Include(b => b.Genre).Include(b => b.Language);
-            return View(await litSurfContext.ToListAsync());
+            var books = await _context.Books
+                .Select(b => new BookIndexDto
+                {
+                    BookId = b.BookId,
+                    BookName = b.BookName,
+                    AuthorName = b.Author.AuthorName,        // LINQ hace el join automático
+                    GenreName = b.Genre.GenreName,
+                    EditorialName = b.Editorial != null ? b.Editorial.EditorialName : "Sin editorial",
+                    LanguageName = b.Language != null ? b.Language.LangName : "Sin idioma",
+                    Cover = b.Cover,
+                    Isbn = b.Isbn,
+                    Pages = b.Pages
+                })
+                .ToListAsync();
+
+            return View(books);
         }
 
         // GET: Books/Details/5
@@ -176,6 +195,31 @@ namespace ProyectoAplicacionWeb.Controllers
         private bool BookExists(int id)
         {
             return _context.Books.Any(e => e.BookId == id);
+        }
+
+        // Open Library
+        public IActionResult BuscarIsbn()
+        {
+            return View();
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ConsultarIsbn(string isbn)
+        {
+            if (string.IsNullOrWhiteSpace(isbn))
+            {
+                ViewBag.Error = "Debes ingresar un ISBN.";
+                return View("BuscarIsbn");
+            }
+            var resultado = await _openLibrary.GetBookByIsbnAsync(isbn);
+
+            if (resultado == null)
+            {
+                ViewBag.Error = $"No se encontró información para el ISBN: {isbn}";
+                return View("BuscarIsbn");
+            }
+
+            return View("ResultadoIsbn", resultado);
         }
     }
 }
