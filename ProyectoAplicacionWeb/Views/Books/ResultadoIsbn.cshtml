@@ -46,9 +46,17 @@
                 </table>
 
                 <div class="d-flex gap-2 mt-3">
-                    <a asp-action="Create" class="btn btn-success">
-                        + Agregar a mi catálogo
-                    </a>
+                    <form asp-action="AgregarDesdeIsbn" method="get">
+                        <input type="hidden" name="titulo" value="@Model.Title" />
+                        <input type="hidden" name="autor" value="@Model.Author" />
+                        <input type="hidden" name="editorial" value="@Model.Publisher" />
+                        <input type="hidden" name="paginas" value="@Model.Pages" />
+                        <input type="hidden" name="portada" value="@Model.CoverUrl" />
+                        <input type="hidden" name="isbn" value="@Model.Isbn" />
+                        <button type="submit" class="btn btn-success">
+                            Agregar al catálogo
+                        </button>
+                    </form>
                     <a asp-action="BuscarIsbn" class="btn btn-outline-secondary">
                         Buscar otro
                     </a>

@@ -14,7 +14,6 @@ namespace ProyectoAplicacionWeb.Controllers
     public class BooksController : Controller
     {
         private readonly LitSurfContext _context;
-
         private readonly OpenLibraryService _openLibrary;
 
         public BooksController(LitSurfContext context, OpenLibraryService openLibrary)
@@ -22,6 +21,22 @@ namespace ProyectoAplicacionWeb.Controllers
             _context = context;
             _openLibrary = openLibrary;
         }
+
+        private void CargarSelectLists(Book? book = null)
+        {
+            ViewData["AuthorId"] = new SelectList(
+                _context.Authors, "AuthorId", "AuthorName", book?.AuthorId);
+
+            ViewData["EditorialId"] = new SelectList(
+                _context.Editorials, "EditorialId", "EditorialName", book?.EditorialId);
+
+            ViewData["GenreId"] = new SelectList(
+                _context.Genres, "GenreId", "GenreName", book?.GenreId);
+
+            ViewData["LanguageId"] = new SelectList(
+                _context.Languages, "LanguageId", "LangName", book?.LanguageId);
+        }
+
 
         // GET: Books
         public async Task<IActionResult> Index()
@@ -31,10 +46,14 @@ namespace ProyectoAplicacionWeb.Controllers
                 {
                     BookId = b.BookId,
                     BookName = b.BookName,
-                    AuthorName = b.Author.AuthorName,        // LINQ hace el join automático
+                    AuthorName = b.Author.AuthorName,
                     GenreName = b.Genre.GenreName,
-                    EditorialName = b.Editorial != null ? b.Editorial.EditorialName : "Sin editorial",
-                    LanguageName = b.Language != null ? b.Language.LangName : "Sin idioma",
+                    EditorialName = b.Editorial != null
+                                    ? b.Editorial.EditorialName
+                                    : "Sin editorial",
+                    LanguageName = b.Language != null
+                                    ? b.Language.LangName
+                                    : "Sin idioma",
                     Cover = b.Cover,
                     Isbn = b.Isbn,
                     Pages = b.Pages
@@ -48,9 +67,7 @@ namespace ProyectoAplicacionWeb.Controllers
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
-            {
                 return NotFound();
-            }
 
             var book = await _context.Books
                 .Include(b => b.Author)
@@ -58,10 +75,9 @@ namespace ProyectoAplicacionWeb.Controllers
                 .Include(b => b.Genre)
                 .Include(b => b.Language)
                 .FirstOrDefaultAsync(m => m.BookId == id);
+
             if (book == null)
-            {
                 return NotFound();
-            }
 
             return View(book);
         }
@@ -69,19 +85,17 @@ namespace ProyectoAplicacionWeb.Controllers
         // GET: Books/Create
         public IActionResult Create()
         {
-            ViewData["AuthorId"] = new SelectList(_context.Authors, "AuthorId", "AuthorId");
-            ViewData["EditorialId"] = new SelectList(_context.Editorials, "EditorialId", "EditorialId");
-            ViewData["GenreId"] = new SelectList(_context.Genres, "GenreId", "GenreId");
-            ViewData["LanguageId"] = new SelectList(_context.Languages, "LanguageId", "LanguageId");
+            CargarSelectLists();
             return View();
         }
 
         // POST: Books/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("BookId,BookName,Description,Pages,GenreId,AuthorId,EditorialId,PublishingDate,Edition,LanguageId,Cover,Isbn")] Book book)
+        public async Task<IActionResult> Create(
+            [Bind("BookId,BookName,Description,Pages,GenreId,AuthorId," +
+                  "EditorialId,PublishingDate,Edition,LanguageId,Cover,Isbn")]
+            Book book)
         {
             if (ModelState.IsValid)
             {
@@ -89,10 +103,7 @@ namespace ProyectoAplicacionWeb.Controllers
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["AuthorId"] = new SelectList(_context.Authors, "AuthorId", "AuthorId", book.AuthorId);
-            ViewData["EditorialId"] = new SelectList(_context.Editorials, "EditorialId", "EditorialId", book.EditorialId);
-            ViewData["GenreId"] = new SelectList(_context.Genres, "GenreId", "GenreId", book.GenreId);
-            ViewData["LanguageId"] = new SelectList(_context.Languages, "LanguageId", "LanguageId", book.LanguageId);
+            CargarSelectLists(book);
             return View(book);
         }
 
@@ -100,33 +111,28 @@ namespace ProyectoAplicacionWeb.Controllers
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
-            {
                 return NotFound();
-            }
 
             var book = await _context.Books.FindAsync(id);
+
             if (book == null)
-            {
                 return NotFound();
-            }
-            ViewData["AuthorId"] = new SelectList(_context.Authors, "AuthorId", "AuthorId", book.AuthorId);
-            ViewData["EditorialId"] = new SelectList(_context.Editorials, "EditorialId", "EditorialId", book.EditorialId);
-            ViewData["GenreId"] = new SelectList(_context.Genres, "GenreId", "GenreId", book.GenreId);
-            ViewData["LanguageId"] = new SelectList(_context.Languages, "LanguageId", "LanguageId", book.LanguageId);
+
+            CargarSelectLists(book);
             return View(book);
         }
 
         // POST: Books/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("BookId,BookName,Description,Pages,GenreId,AuthorId,EditorialId,PublishingDate,Edition,LanguageId,Cover,Isbn")] Book book)
+        public async Task<IActionResult> Edit(
+            int id,
+            [Bind("BookId,BookName,Description,Pages,GenreId,AuthorId," +
+                  "EditorialId,PublishingDate,Edition,LanguageId,Cover,Isbn")]
+            Book book)
         {
             if (id != book.BookId)
-            {
                 return NotFound();
-            }
 
             if (ModelState.IsValid)
             {
@@ -138,30 +144,22 @@ namespace ProyectoAplicacionWeb.Controllers
                 catch (DbUpdateConcurrencyException)
                 {
                     if (!BookExists(book.BookId))
-                    {
                         return NotFound();
-                    }
                     else
-                    {
                         throw;
-                    }
                 }
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["AuthorId"] = new SelectList(_context.Authors, "AuthorId", "AuthorId", book.AuthorId);
-            ViewData["EditorialId"] = new SelectList(_context.Editorials, "EditorialId", "EditorialId", book.EditorialId);
-            ViewData["GenreId"] = new SelectList(_context.Genres, "GenreId", "GenreId", book.GenreId);
-            ViewData["LanguageId"] = new SelectList(_context.Languages, "LanguageId", "LanguageId", book.LanguageId);
+
+            CargarSelectLists(book);
             return View(book);
         }
 
-        // GET: Books/Delete/5
+        // GET: Books/Delete/
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
-            {
                 return NotFound();
-            }
 
             var book = await _context.Books
                 .Include(b => b.Author)
@@ -169,24 +167,22 @@ namespace ProyectoAplicacionWeb.Controllers
                 .Include(b => b.Genre)
                 .Include(b => b.Language)
                 .FirstOrDefaultAsync(m => m.BookId == id);
+
             if (book == null)
-            {
                 return NotFound();
-            }
 
             return View(book);
         }
 
-        // POST: Books/Delete/5
+        // POST: Books/Delete/
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var book = await _context.Books.FindAsync(id);
+
             if (book != null)
-            {
                 _context.Books.Remove(book);
-            }
 
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
@@ -197,7 +193,7 @@ namespace ProyectoAplicacionWeb.Controllers
             return _context.Books.Any(e => e.BookId == id);
         }
 
-        // Open Library
+        // Open Library web service 
         public IActionResult BuscarIsbn()
         {
             return View();
@@ -211,6 +207,7 @@ namespace ProyectoAplicacionWeb.Controllers
                 ViewBag.Error = "Debes ingresar un ISBN.";
                 return View("BuscarIsbn");
             }
+
             var resultado = await _openLibrary.GetBookByIsbnAsync(isbn);
 
             if (resultado == null)
@@ -220,6 +217,44 @@ namespace ProyectoAplicacionWeb.Controllers
             }
 
             return View("ResultadoIsbn", resultado);
+        }
+
+        // GET: Books/AgregarDesdeIsbn
+        public async Task<IActionResult> AgregarDesdeIsbn(
+            string titulo, string autor, string editorial,
+            int paginas, string portada, string isbn)
+        {
+            var autorExistente = await _context.Authors
+                .FirstOrDefaultAsync(a => a.AuthorName == autor);
+
+            if (autorExistente == null)
+            {
+                autorExistente = new Author { AuthorName = autor };
+                _context.Authors.Add(autorExistente);
+                await _context.SaveChangesAsync();
+            }
+
+            var editorialExistente = await _context.Editorials
+                .FirstOrDefaultAsync(e => e.EditorialName == editorial);
+
+            if (editorialExistente == null && !string.IsNullOrEmpty(editorial))
+            {
+                editorialExistente = new Editorial { EditorialName = editorial };
+                _context.Editorials.Add(editorialExistente);
+                await _context.SaveChangesAsync();
+            }
+            var book = new Book
+            {
+                BookName = titulo,
+                Pages = paginas,
+                Cover = portada,
+                Isbn = isbn,
+                AuthorId = autorExistente.AuthorId,
+                EditorialId = editorialExistente?.EditorialId
+            };
+
+            CargarSelectLists(book);
+            return View("Create", book);
         }
     }
 }
