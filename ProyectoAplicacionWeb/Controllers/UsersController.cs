@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using ProyectoAplicacionWeb.Models.LitSurf;
+using ProyectoAplicacionWeb.Models.DTO;
 
 namespace ProyectoAplicacionWeb.Controllers
 {
@@ -17,13 +18,24 @@ namespace ProyectoAplicacionWeb.Controllers
         {
             _context = context;
         }
-
         // GET: Users
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Users.ToListAsync());
-        }
+            var users = await _context.Users
+                .Select(u => new UserDisplayDto
+                {
+                    UserId = u.UserId,
+                    Username = u.Username,
+                    Name = u.Name,
+                    Lastname = u.Lastname,
+                    Email = u.Email,
+                    UserType = u.UserType,
+                    CreatedAt = u.CreatedAt
+                })
+                .ToListAsync();
 
+            return View(users);
+        }
         // GET: Users/Details/5
         public async Task<IActionResult> Details(int? id)
         {
@@ -53,10 +65,13 @@ namespace ProyectoAplicacionWeb.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("UserId,Username,Name,Lastname,Birthdate,Email,UserType,CreatedAt,PasswordHash")] User user)
+        public async Task<IActionResult> Create([Bind("UserId,Username,Name,Lastname,Birthdate,Email,UserType,PasswordHash")]User user)
         {
             if (ModelState.IsValid)
             {
+                user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(user.PasswordHash);
+                user.CreatedAt = DateTime.Now;
+
                 _context.Add(user);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
@@ -65,19 +80,25 @@ namespace ProyectoAplicacionWeb.Controllers
         }
 
         // GET: Users/Edit/5
+        [HttpGet]
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
             var user = await _context.Users.FindAsync(id);
-            if (user == null)
+            if (user == null) return NotFound();
+
+            var dto = new UserEditDTO
             {
-                return NotFound();
-            }
-            return View(user);
+                UserId = user.UserId,
+                Username = user.Username,
+                Name = user.Name,
+                Lastname = user.Lastname,
+                Birthdate = user.Birthdate,
+                Email = user.Email
+            };
+
+            return View(dto);
         }
 
         // POST: Users/Edit/5
@@ -96,19 +117,18 @@ namespace ProyectoAplicacionWeb.Controllers
             {
                 try
                 {
+                    if (!string.IsNullOrEmpty(user.PasswordHash))
+                        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(user.PasswordHash);
+
                     _context.Update(user);
                     await _context.SaveChangesAsync();
                 }
                 catch (DbUpdateConcurrencyException)
                 {
                     if (!UserExists(user.UserId))
-                    {
                         return NotFound();
-                    }
                     else
-                    {
                         throw;
-                    }
                 }
                 return RedirectToAction(nameof(Index));
             }
