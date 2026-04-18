@@ -82,78 +82,271 @@ namespace ProyectoAplicacionWeb.Controllers
             return View(book);
         }
 
+        //// GET: Books/Create
+        //public IActionResult Create()
+        //{
+        //    CargarSelectLists();
+        //    return View();
+        //}
+
+
+
+        ////// POST: Books/Create
+        ////[HttpPost]
+        ////[ValidateAntiForgeryToken]
+        ////public async Task<IActionResult> Create(
+        ////    [Bind("BookId,BookName,Description,Pages,GenreId,AuthorId," +
+        ////          "EditorialId,PublishingDate,Edition,LanguageId,Cover,Isbn")]
+        ////    Book book)
+        ////{
+        ////    if (ModelState.IsValid)
+        ////    {
+        ////        _context.Add(book);
+        ////        await _context.SaveChangesAsync();
+        ////        return RedirectToAction(nameof(Index));
+        ////    }
+        ////    CargarSelectLists(book);
+        ////    return View(book);
+        ////}
         // GET: Books/Create
         public IActionResult Create()
         {
             CargarSelectLists();
-            return View();
+            return View(); // Ahora espera BooksCreateDTO
         }
 
+        //// POST: Books/Create
+        //[HttpPost]
+        //[ValidateAntiForgeryToken]
+        //public async Task<IActionResult> Create(BooksCreateDTO dto)
+        //{
+        //    if (!ModelState.IsValid)
+        //    {
+        //        CargarSelectLists();
+        //        return View(dto); // Muestra errores visibles
+        //    }
+
+        //    var book = new Book
+        //    {
+        //        BookName = dto.BookName,
+        //        Description = dto.Description,
+        //        Pages = dto.Pages,
+        //        AuthorId = dto.AuthorId,
+        //        GenreId = dto.GenreId,
+        //        EditorialId = dto.EditorialId > 0 ? dto.EditorialId : null,
+        //        LanguageId = dto.LanguageId > 0 ? dto.LanguageId : null,
+        //        PublishingDate = dto.PublishingDate,
+        //        Edition = dto.Edition,
+        //        Isbn = dto.Isbn,
+        //        Cover = dto.Cover
+        //    };
+
+        //    _context.Books.Add(book);
+        //    await _context.SaveChangesAsync();
+
+        //    return RedirectToAction(nameof(Index));
+        //}
         // POST: Books/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(
-            [Bind("BookId,BookName,Description,Pages,GenreId,AuthorId," +
-                  "EditorialId,PublishingDate,Edition,LanguageId,Cover,Isbn")]
-            Book book)
+        public async Task<IActionResult> Create(BooksCreateDTO dto)
         {
-            if (ModelState.IsValid)
+            if (!string.IsNullOrWhiteSpace(dto.Isbn) &&
+                await _context.Books.AnyAsync(b => b.Isbn == dto.Isbn))
             {
-                _context.Add(book);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                ModelState.AddModelError("Isbn", "Ya existe un libro con este ISBN en el catálogo.");
+                CargarSelectLists();
+                return View(dto);
             }
-            CargarSelectLists(book);
-            return View(book);
+
+            if (!ModelState.IsValid)
+            {
+                CargarSelectLists();
+                return View(dto);
+            }
+
+            var book = new Book
+            {
+                BookName = dto.BookName,
+                Description = dto.Description,
+                Pages = dto.Pages,
+                AuthorId = dto.AuthorId,
+                GenreId = dto.GenreId,
+                EditorialId = dto.EditorialId > 0 ? dto.EditorialId : null,
+                LanguageId = dto.LanguageId > 0 ? dto.LanguageId : null,
+                PublishingDate = dto.PublishingDate,
+                Edition = dto.Edition,
+                Isbn = dto.Isbn,
+                Cover = dto.Cover
+            };
+
+            _context.Books.Add(book);
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Index));
         }
 
+        //public IActionResult Edit()
+        //{
+        //    CargarSelectLists();
+        //    return View(); // Ahora espera BooksCreateDTO
+        //}
+
+        //// GET: Books/Edit/5
+        //[HttpPost]
+        //[ValidateAntiForgeryToken]
+        //public async Task<IActionResult> Edit(BooksCreateDTO dto)
+        //{
+        //    if (!ModelState.IsValid)
+        //    {
+        //        CargarSelectLists();
+        //        return View(dto); // Muestra errores visibles
+        //    }
+
+        //    var book = new Book
+        //    {
+        //        BookName = dto.BookName,
+        //        Description = dto.Description,
+        //        Pages = dto.Pages,
+        //        AuthorId = dto.AuthorId,
+        //        GenreId = dto.GenreId,
+        //        EditorialId = dto.EditorialId > 0 ? dto.EditorialId : null,
+        //        LanguageId = dto.LanguageId > 0 ? dto.LanguageId : null,
+        //        PublishingDate = dto.PublishingDate,
+        //        Edition = dto.Edition,
+        //        Isbn = dto.Isbn,
+        //        Cover = dto.Cover
+        //    };
+
+        //    _context.Books.Add(book);
+        //    await _context.SaveChangesAsync();
+
+        //    return RedirectToAction(nameof(Index));
+        //}
         // GET: Books/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null)
-                return NotFound();
+            if (id == null) return NotFound();
 
             var book = await _context.Books.FindAsync(id);
+            if (book == null) return NotFound();
 
-            if (book == null)
-                return NotFound();
+            var dto = new BooksCreateDTO
+            {
+                BookName = book.BookName,
+                Description = book.Description,
+                Pages = book.Pages,
+                AuthorId = book.AuthorId,
+                GenreId = book.GenreId,
+                EditorialId = book.EditorialId ?? 0,
+                LanguageId = book.LanguageId ?? 0,
+                PublishingDate = book.PublishingDate,
+                Edition = book.Edition,
+                Isbn = book.Isbn,
+                Cover = book.Cover
+            };
 
             CargarSelectLists(book);
-            return View(book);
+            return View(dto); 
         }
 
         // POST: Books/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(
-            int id,
-            [Bind("BookId,BookName,Description,Pages,GenreId,AuthorId," +
-                  "EditorialId,PublishingDate,Edition,LanguageId,Cover,Isbn")]
-            Book book)
+        public async Task<IActionResult> Edit(int id, BooksCreateDTO dto)
         {
-            if (id != book.BookId)
-                return NotFound();
+            if (id == 0) return NotFound();
 
-            if (ModelState.IsValid)
+            if (!string.IsNullOrWhiteSpace(dto.Isbn) &&
+                await _context.Books.AnyAsync(b => b.Isbn == dto.Isbn && b.BookId != id))
             {
-                try
-                {
-                    _context.Update(book);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!BookExists(book.BookId))
-                        return NotFound();
-                    else
-                        throw;
-                }
-                return RedirectToAction(nameof(Index));
+                ModelState.AddModelError("Isbn", "Ya existe otro libro con este ISBN.");
+                CargarSelectLists();
+                return View(dto);
             }
 
-            CargarSelectLists(book);
-            return View(book);
+            if (!ModelState.IsValid)
+            {
+                CargarSelectLists();
+                return View(dto);
+            }
+
+            var book = await _context.Books.FindAsync(id);
+            if (book == null) return NotFound();
+
+            book.BookName = dto.BookName;
+            book.Description = dto.Description;
+            book.Pages = dto.Pages;
+            book.AuthorId = dto.AuthorId;
+            book.GenreId = dto.GenreId;
+            book.EditorialId = dto.EditorialId > 0 ? dto.EditorialId : null;
+            book.LanguageId = dto.LanguageId > 0 ? dto.LanguageId : null;
+            book.PublishingDate = dto.PublishingDate;
+            book.Edition = dto.Edition;
+            book.Isbn = dto.Isbn;
+            book.Cover = dto.Cover;
+
+            try
+            {
+                _context.Update(book);
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!BookExists(id)) return NotFound();
+                else throw;
+            }
+
+            return RedirectToAction(nameof(Index));
         }
+
+        //// GET: Books/Edit/5
+        //public async Task<IActionResult> Edit(int? id)
+        //{
+        //    if (id == null)
+        //        return NotFound();
+
+        //    var book = await _context.Books.FindAsync(id);
+
+        //    if (book == null)
+        //        return NotFound();
+
+        //    CargarSelectLists(book);
+        //    return View(book);
+        //}
+
+        //// POST: Books/Edit/5
+        //[HttpPost]
+        //[ValidateAntiForgeryToken]
+        //public async Task<IActionResult> Edit(
+        //    int id,
+        //    [Bind("BookId,BookName,Description,Pages,GenreId,AuthorId," +
+        //          "EditorialId,PublishingDate,Edition,LanguageId,Cover,Isbn")]
+        //    Book book)
+        //{
+        //    if (id != book.BookId)
+        //        return NotFound();
+
+        //    if (ModelState.IsValid)
+        //    {
+        //        try
+        //        {
+        //            _context.Update(book);
+        //            await _context.SaveChangesAsync();
+        //        }
+        //        catch (DbUpdateConcurrencyException)
+        //        {
+        //            if (!BookExists(book.BookId))
+        //                return NotFound();
+        //            else
+        //                throw;
+        //        }
+        //        return RedirectToAction(nameof(Index));
+        //    }
+
+        //    CargarSelectLists(book);
+        //    return View(book);
+        //}
 
         // GET: Books/Delete/
         public async Task<IActionResult> Delete(int? id)
