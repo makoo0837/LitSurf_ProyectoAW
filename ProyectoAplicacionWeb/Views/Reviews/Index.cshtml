@@ -1,47 +1,44 @@
-﻿@model IEnumerable<ProyectoAplicacionWeb.Models.LitSurf.Review>
+﻿
+@model IEnumerable<ProyectoAplicacionWeb.Models.DTO.ReviewDTO>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Reseñas";
 }
 
-<h1>Index</h1>
+<h1>Reseñas</h1>
 
 <p>
-    <a asp-action="Create">Create New</a>
+    <a asp-action="Create">Nueva reseña</a>
 </p>
+
 <table class="table">
     <thead>
         <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.ReviewTitle)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Rating)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Book)
-            </th>
+            <th>Título de la reseña</th>
+            <th>Libro</th>
+            <th>Usuario</th>
+            <th>Calificación</th>
+            <th>Fecha</th>
             <th></th>
         </tr>
     </thead>
     <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.ReviewTitle)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Rating)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Book.BookId)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.ReviewId">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.ReviewId">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.ReviewId">Delete</a>
-            </td>
-        </tr>
-}
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.ReviewTitle</td>
+                <td>@item.BookName</td>
+                <td>@item.Username</td>
+
+                <td>@item.Rating</td>
+                <td>@item.ReviewDate.ToString("dd/MM/yyyy")</td>
+
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.ReviewId">Edit</a> |
+                    <a asp-action="Details" asp-route-id="@item.ReviewId">Details</a> |
+                    <a asp-action="Delete" asp-route-id="@item.ReviewId">Delete</a>
+                </td>
+            </tr>
+        }
     </tbody>
 </table>
