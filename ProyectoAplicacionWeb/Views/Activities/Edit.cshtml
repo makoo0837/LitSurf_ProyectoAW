@@ -1,49 +1,65 @@
 ﻿@model ProyectoAplicacionWeb.Models.LitSurf.Activity
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Editar actividad";
 }
 
-<h1>Edit</h1>
-
-<h4>Activity</h4>
+<h1>Editar actividad</h1>
 <hr />
+
 <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-5">
         <form asp-action="Edit">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" asp-for="ActivityId" />
-            <div class="form-group">
-                <label asp-for="UserId" class="control-label"></label>
-                <select asp-for="UserId" class="form-control" asp-items="ViewBag.UserId"></select>
+
+            <div class="form-group mb-3">
+                <label asp-for="UserId" class="control-label">Usuario</label>
+                <select asp-for="UserId" class="form-control"
+                        asp-items="ViewBag.UserId">
+                    <option value="">-- Seleccionar usuario --</option>
+                </select>
                 <span asp-validation-for="UserId" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="BookId" class="control-label"></label>
-                <select asp-for="BookId" class="form-control" asp-items="ViewBag.BookId"></select>
+
+            <div class="form-group mb-3">
+                <label asp-for="BookId" class="control-label">Libro</label>
+                <select asp-for="BookId" class="form-control"
+                        asp-items="ViewBag.BookId">
+                    <option value="">-- Seleccionar libro --</option>
+                </select>
                 <span asp-validation-for="BookId" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="ActionType" class="control-label"></label>
-                <input asp-for="ActionType" class="form-control" />
+
+            <div class="form-group mb-3">
+                <label asp-for="ActionType" class="control-label">Tipo de acción</label>
+                <select asp-for="ActionType" class="form-control">
+                    <option value="">-- Seleccionar acción --</option>
+                    <option value="resena">Reseñó</option>
+                    <option value="agrego">Agregó</option>
+                    <option value="empezo">Empezó</option>
+                    <option value="termino">Terminó</option>
+                </select>
                 <span asp-validation-for="ActionType" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="ActionDate" class="control-label"></label>
-                <input asp-for="ActionDate" class="form-control" />
+
+            <div class="form-group mb-3">
+                <label asp-for="ActionDate" class="control-label">Fecha</label>
+                <input asp-for="ActionDate" class="form-control"
+                       type="datetime-local" />
                 <span asp-validation-for="ActionDate" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
+
+            <div class="form-group mt-3">
+                <input type="submit" value="Guardar cambios" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
             </div>
         </form>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }

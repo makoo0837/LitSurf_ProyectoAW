@@ -1,41 +1,39 @@
-﻿@model IEnumerable<ProyectoAplicacionWeb.Models.LitSurf.Activity>
+﻿@model IEnumerable<ProyectoAplicacionWeb.Models.DTO.ActivityDTO>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Actividades";
 }
 
-<h1>Index</h1>
-
+<h1>Actividades</h1>
 <p>
-    <a asp-action="Create">Create New</a>
+    <a asp-action="Create">Nueva actividad</a>
 </p>
+
 <table class="table">
     <thead>
         <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.ActionType)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Book)
-            </th>
+            <th>Libro</th>
+            <th>Usuario</th>
+            <th>Acción</th>
             <th></th>
         </tr>
     </thead>
     <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.ActionType)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Book.BookId)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.ActivityId">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.ActivityId">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.ActivityId">Delete</a>
-            </td>
-        </tr>
-}
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.BookName</td>
+                <td>@item.Username</td>
+                <td>@item.ActionType</td>
+                <td>
+                    <a asp-action="Edit"
+                       asp-route-id="@item.ActivityId">Edit</a> |
+                    <a asp-action="Details"
+                       asp-route-id="@item.ActivityId">Details</a> |
+                    <a asp-action="Delete"
+                       asp-route-id="@item.ActivityId">Delete</a>
+                </td>
+            </tr>
+        }
     </tbody>
 </table>

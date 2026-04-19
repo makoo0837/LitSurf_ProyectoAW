@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using ProyectoAplicacionWeb.Models.DTO;
 using ProyectoAplicacionWeb.Models.LitSurf;
 
 namespace ProyectoAplicacionWeb.Controllers
@@ -13,30 +14,40 @@ namespace ProyectoAplicacionWeb.Controllers
         {
             _context = context;
         }
-
+        private void CargarSelectLists(Activity? activity = null)
+        {
+            ViewData["BookId"] = new SelectList(
+                _context.Books, "BookId", "BookName", activity?.BookId);
+            ViewData["UserId"] = new SelectList(
+                _context.Users, "UserId", "Username", activity?.UserId);
+        }
         // GET: Activities
         public async Task<IActionResult> Index()
         {
-            var litSurfContext = _context.Activities.Include(a => a.Book).Include(a => a.User);
-            return View(await litSurfContext.ToListAsync());
+            var activities = await _context.Activities
+                .Select(a => new ActivityDTO
+                {
+                    ActivityId = a.ActivityId,
+                    BookName = a.Book.BookName,
+                    Username = a.User.Username,
+                    ActionType = a.ActionType,
+                    ActionDate = a.ActionDate
+                })
+                .ToListAsync();
+            return View(activities);
         }
 
         // GET: Activities/Details/5
         public async Task<IActionResult> Details(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
             var activity = await _context.Activities
                 .Include(a => a.Book)
                 .Include(a => a.User)
                 .FirstOrDefaultAsync(m => m.ActivityId == id);
-            if (activity == null)
-            {
-                return NotFound();
-            }
+
+            if (activity == null) return NotFound();
 
             return View(activity);
         }
@@ -44,8 +55,7 @@ namespace ProyectoAplicacionWeb.Controllers
         // GET: Activities/Create
         public IActionResult Create()
         {
-            ViewData["BookId"] = new SelectList(_context.Books, "BookId", "BookId");
-            ViewData["UserId"] = new SelectList(_context.Users, "UserId", "UserId");
+            CargarSelectLists();
             return View();
         }
 
@@ -54,34 +64,44 @@ namespace ProyectoAplicacionWeb.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("ActivityId,UserId,BookId,ActionType,ActionDate")] Activity activity)
+        public async Task<IActionResult> Create(
+            [Bind("ActivityId,UserId,BookId,ActionType,ActionDate")]
+            Activity activity)
         {
+            ModelState.Remove("User");
+            ModelState.Remove("Book");
+
             if (ModelState.IsValid)
             {
-                _context.Add(activity);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    activity.ActionDate = DateTime.Now;
+                    _context.Add(activity);
+                    await _context.SaveChangesAsync();
+
+                    TempData["Success"] = "Actividad registrada exitosamente";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (Exception ex)
+                {
+                    ModelState.AddModelError("",
+                        $"Error al guardar: {ex.InnerException?.Message}");
+                }
             }
-            ViewData["BookId"] = new SelectList(_context.Books, "BookId", "BookId", activity.BookId);
-            ViewData["UserId"] = new SelectList(_context.Users, "UserId", "UserId", activity.UserId);
+
+            CargarSelectLists(activity);
             return View(activity);
         }
 
         // GET: Activities/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
             var activity = await _context.Activities.FindAsync(id);
-            if (activity == null)
-            {
-                return NotFound();
-            }
-            ViewData["BookId"] = new SelectList(_context.Books, "BookId", "BookId", activity.BookId);
-            ViewData["UserId"] = new SelectList(_context.Users, "UserId", "UserId", activity.UserId);
+            if (activity == null) return NotFound();
+
+            CargarSelectLists(activity);
             return View(activity);
         }
 
@@ -90,12 +110,15 @@ namespace ProyectoAplicacionWeb.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("ActivityId,UserId,BookId,ActionType,ActionDate")] Activity activity)
+        public async Task<IActionResult> Edit(
+            int id,
+            [Bind("ActivityId,UserId,BookId,ActionType,ActionDate")]
+            Activity activity)
         {
-            if (id != activity.ActivityId)
-            {
-                return NotFound();
-            }
+            if (id != activity.ActivityId) return NotFound();
+
+            ModelState.Remove("User");
+            ModelState.Remove("Book");
 
             if (ModelState.IsValid)
             {
@@ -106,38 +129,27 @@ namespace ProyectoAplicacionWeb.Controllers
                 }
                 catch (DbUpdateConcurrencyException)
                 {
-                    if (!ActivityExists(activity.ActivityId))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
+                    if (!ActivityExists(activity.ActivityId)) return NotFound();
+                    else throw;
                 }
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["BookId"] = new SelectList(_context.Books, "BookId", "BookId", activity.BookId);
-            ViewData["UserId"] = new SelectList(_context.Users, "UserId", "UserId", activity.UserId);
+
+            CargarSelectLists(activity);
             return View(activity);
         }
 
         // GET: Activities/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
             var activity = await _context.Activities
                 .Include(a => a.Book)
                 .Include(a => a.User)
                 .FirstOrDefaultAsync(m => m.ActivityId == id);
-            if (activity == null)
-            {
-                return NotFound();
-            }
+
+            if (activity == null) return NotFound();
 
             return View(activity);
         }
@@ -149,13 +161,12 @@ namespace ProyectoAplicacionWeb.Controllers
         {
             var activity = await _context.Activities.FindAsync(id);
             if (activity != null)
-            {
                 _context.Activities.Remove(activity);
-            }
 
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+
 
         private bool ActivityExists(int id)
         {
