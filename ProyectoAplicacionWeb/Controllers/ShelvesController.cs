@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using ProyectoAplicacionWeb.Models.DTO;
 using ProyectoAplicacionWeb.Models.LitSurf;
 
 namespace ProyectoAplicacionWeb.Controllers
@@ -13,29 +14,37 @@ namespace ProyectoAplicacionWeb.Controllers
         {
             _context = context;
         }
+        private void CargarSelectLists(Shelf? shelf = null)
+        {
+            ViewData["UserId"] = new SelectList(
+                _context.Users, "UserId", "Username", shelf?.UserId);
+        }
 
         // GET: Shelves
         public async Task<IActionResult> Index()
         {
-            var litSurfContext = _context.Shelves.Include(s => s.User);
-            return View(await litSurfContext.ToListAsync());
+            var shelves = await _context.Shelves
+                .Select(s => new ShelfDTO
+                {
+                    ShelfId = s.ShelfId,
+                    ShelfName = s.ShelfName,
+                    Username = s.User.Username,
+                    CreatedAt = s.CreatedAt
+                })
+                .ToListAsync();
+            return View(shelves);
         }
 
         // GET: Shelves/Details/5
         public async Task<IActionResult> Details(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
             var shelf = await _context.Shelves
                 .Include(s => s.User)
                 .FirstOrDefaultAsync(m => m.ShelfId == id);
-            if (shelf == null)
-            {
-                return NotFound();
-            }
+
+            if (shelf == null) return NotFound();
 
             return View(shelf);
         }
@@ -43,7 +52,7 @@ namespace ProyectoAplicacionWeb.Controllers
         // GET: Shelves/Create
         public IActionResult Create()
         {
-            ViewData["UserId"] = new SelectList(_context.Users, "UserId", "UserId");
+            CargarSelectLists();
             return View();
         }
 
@@ -52,32 +61,44 @@ namespace ProyectoAplicacionWeb.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("ShelfId,ShelfName,UserId,CreatedAt")] Shelf shelf)
+        public async Task<IActionResult> Create(
+             [Bind("ShelfId,ShelfName,UserId")]
+            Shelf shelf)
         {
+            ModelState.Remove("User");
+            ModelState.Remove("ShelfBooks");
+
             if (ModelState.IsValid)
             {
-                _context.Add(shelf);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    shelf.CreatedAt = DateTime.Now;
+                    _context.Add(shelf);
+                    await _context.SaveChangesAsync();
+
+                    TempData["Success"] = "Librero creado exitosamente";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (Exception ex)
+                {
+                    ModelState.AddModelError("",
+                        $"Error al guardar: {ex.InnerException?.Message}");
+                }
             }
-            ViewData["UserId"] = new SelectList(_context.Users, "UserId", "UserId", shelf.UserId);
+
+            CargarSelectLists(shelf);
             return View(shelf);
         }
 
         // GET: Shelves/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
             var shelf = await _context.Shelves.FindAsync(id);
-            if (shelf == null)
-            {
-                return NotFound();
-            }
-            ViewData["UserId"] = new SelectList(_context.Users, "UserId", "UserId", shelf.UserId);
+            if (shelf == null) return NotFound();
+
+            CargarSelectLists(shelf);
             return View(shelf);
         }
 
@@ -86,12 +107,15 @@ namespace ProyectoAplicacionWeb.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("ShelfId,ShelfName,UserId,CreatedAt")] Shelf shelf)
+        public async Task<IActionResult> Edit(
+              int id,
+              [Bind("ShelfId,ShelfName,UserId,CreatedAt")]
+            Shelf shelf)
         {
-            if (id != shelf.ShelfId)
-            {
-                return NotFound();
-            }
+            if (id != shelf.ShelfId) return NotFound();
+
+            ModelState.Remove("User");
+            ModelState.Remove("ShelfBooks");
 
             if (ModelState.IsValid)
             {
@@ -102,36 +126,26 @@ namespace ProyectoAplicacionWeb.Controllers
                 }
                 catch (DbUpdateConcurrencyException)
                 {
-                    if (!ShelfExists(shelf.ShelfId))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
+                    if (!ShelfExists(shelf.ShelfId)) return NotFound();
+                    else throw;
                 }
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["UserId"] = new SelectList(_context.Users, "UserId", "UserId", shelf.UserId);
+
+            CargarSelectLists(shelf);
             return View(shelf);
         }
 
         // GET: Shelves/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
             var shelf = await _context.Shelves
                 .Include(s => s.User)
                 .FirstOrDefaultAsync(m => m.ShelfId == id);
-            if (shelf == null)
-            {
-                return NotFound();
-            }
+
+            if (shelf == null) return NotFound();
 
             return View(shelf);
         }
@@ -143,9 +157,7 @@ namespace ProyectoAplicacionWeb.Controllers
         {
             var shelf = await _context.Shelves.FindAsync(id);
             if (shelf != null)
-            {
                 _context.Shelves.Remove(shelf);
-            }
 
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
