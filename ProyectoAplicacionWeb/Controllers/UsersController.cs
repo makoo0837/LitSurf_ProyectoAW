@@ -1,12 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using ProyectoAplicacionWeb.Models.LitSurf;
 using ProyectoAplicacionWeb.Models.DTO;
+using ProyectoAplicacionWeb.Models.LitSurf;
 
 namespace ProyectoAplicacionWeb.Controllers
 {
@@ -63,22 +58,60 @@ namespace ProyectoAplicacionWeb.Controllers
         // POST: Users/Create
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+        //[HttpPost]
+        //[ValidateAntiForgeryToken]
+        //public async Task<IActionResult> Create([Bind("UserId,Username,Name,Lastname,Birthdate,Email,UserType,PasswordHash")]User user)
+        //{
+        //    if (ModelState.IsValid)
+        //    {
+        //        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(user.PasswordHash);
+        //        user.CreatedAt = DateTime.Now;
+
+        //        _context.Add(user);
+        //        await _context.SaveChangesAsync();
+        //        return RedirectToAction(nameof(Index));
+        //    }
+        //    return View(user);
+        //}
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("UserId,Username,Name,Lastname,Birthdate,Email,UserType,PasswordHash")]User user)
+        public async Task<IActionResult> Create(UserCreateDto dto)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(user.PasswordHash);
-                user.CreatedAt = DateTime.Now;
-
-                _context.Add(user);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                return View(dto);
             }
-            return View(user);
-        }
 
+            if (await _context.Users.AnyAsync(u => u.Email == dto.Email))
+            {
+                ModelState.AddModelError(nameof(dto.Email), "Este correo electrónico ya está registrado");
+                return View(dto);
+            }
+
+            if (await _context.Users.AnyAsync(u => u.Username == dto.Username))
+            {
+                ModelState.AddModelError(nameof(dto.Username), "Este nombre de usuario ya está en uso");
+                return View(dto);
+            }
+
+            var user = new User
+            {
+                Username = dto.Username,
+                Name = dto.Name,
+                Lastname = dto.Lastname,
+                Birthdate = dto.Birthdate,
+                Email = dto.Email,
+                UserType = dto.UserType,
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password),
+                CreatedAt = DateTime.Now
+            };
+
+            _context.Add(user);
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = "Usuario creado exitosamente";
+            return RedirectToAction(nameof(Index));
+        }
         // GET: Users/Edit/5
         [HttpGet]
         public async Task<IActionResult> Edit(int? id)
@@ -95,7 +128,8 @@ namespace ProyectoAplicacionWeb.Controllers
                 Name = user.Name,
                 Lastname = user.Lastname,
                 Birthdate = user.Birthdate,
-                Email = user.Email
+                Email = user.Email,
+                UserType = user.UserType
             };
 
             return View(dto);
@@ -104,35 +138,75 @@ namespace ProyectoAplicacionWeb.Controllers
         // POST: Users/Edit/5
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+        //[HttpPost]
+        //[ValidateAntiForgeryToken]
+        //public async Task<IActionResult> Edit(int id, [Bind("UserId,Username,Name,Lastname,Birthdate,Email,UserType,CreatedAt,PasswordHash")] User user)
+        //{
+        //    if (id != user.UserId)
+        //    {
+        //        return NotFound();
+        //    }
+
+        //    if (ModelState.IsValid)
+        //    {
+        //        try
+        //        {
+        //            if (!string.IsNullOrEmpty(user.PasswordHash))
+        //                user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(user.PasswordHash);
+
+        //            _context.Update(user);
+        //            await _context.SaveChangesAsync();
+        //        }
+        //        catch (DbUpdateConcurrencyException)
+        //        {
+        //            if (!UserExists(user.UserId))
+        //                return NotFound();
+        //            else
+        //                throw;
+        //        }
+        //        return RedirectToAction(nameof(Index));
+        //    }
+        //    return View(user);
+        //}
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("UserId,Username,Name,Lastname,Birthdate,Email,UserType,CreatedAt,PasswordHash")] User user)
+        public async Task<IActionResult> Edit(int id, UserEditDTO dto)
         {
-            if (id != user.UserId)
+            if (id != dto.UserId) return NotFound();
+
+            if (!ModelState.IsValid)
             {
-                return NotFound();
+                return View(dto);
             }
 
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    if (!string.IsNullOrEmpty(user.PasswordHash))
-                        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(user.PasswordHash);
+            var user = await _context.Users.FindAsync(id);
+            if (user == null) return NotFound();
 
-                    _context.Update(user);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!UserExists(user.UserId))
-                        return NotFound();
-                    else
-                        throw;
-                }
-                return RedirectToAction(nameof(Index));
+            user.Username = dto.Username;
+            user.Name = dto.Name;
+            user.Lastname = dto.Lastname;
+            user.Birthdate = dto.Birthdate;
+            user.Email = dto.Email;
+            user.UserType = dto.UserType;
+
+            if (!string.IsNullOrEmpty(dto.NewPassword))
+            {
+                user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.NewPassword);
             }
-            return View(user);
+
+            try
+            {
+                _context.Update(user);
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!UserExists(user.UserId)) return NotFound();
+                throw;
+            }
+
+            TempData["Success"] = "Usuario actualizado exitosamente";
+            return RedirectToAction(nameof(Index));
         }
 
         // GET: Users/Delete/5

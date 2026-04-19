@@ -20,7 +20,7 @@ namespace ProyectoAplicacionWeb.Models.DTO
         [Required(ErrorMessage = "La fecha de nacimiento es obligatoria")]
         [DataType(DataType.Date)]
         [Display(Name = "Fecha de nacimiento")]
-        public DateTime Birthdate { get; set; }
+        public DateOnly? Birthdate { get; set; }
 
         [Required(ErrorMessage = "El correo es obligatorio")]
         [EmailAddress(ErrorMessage = "Formato de correo inválido")]
@@ -29,7 +29,7 @@ namespace ProyectoAplicacionWeb.Models.DTO
 
         [Required(ErrorMessage = "El tipo de usuario es obligatorio")]
         [Display(Name = "Tipo de usuario")]
-        public string UserType { get; set; } = string.Empty; 
+        public string UserType { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "La contraseña es obligatoria")]
         [DataType(DataType.Password)]
@@ -39,7 +39,7 @@ namespace ProyectoAplicacionWeb.Models.DTO
 
         [Required(ErrorMessage = "Debes confirmar la contraseña")]
         [DataType(DataType.Password)]
-        [Compare("Password", ErrorMessage = "Las contraseñas no coinciden")] 
+        [Compare("Password", ErrorMessage = "Las contraseñas no coinciden")]
         [Display(Name = "Confirmar contraseña")]
         public string ConfirmPassword { get; set; } = string.Empty;
     }

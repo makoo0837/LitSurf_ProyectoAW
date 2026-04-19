@@ -4,10 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using ProyectoAplicacionWeb.Models.DTO;
 using ProyectoAplicacionWeb.Models.LitSurf;
 using ProyectoAplicacionWeb.Services;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace ProyectoAplicacionWeb.Controllers
 {
@@ -247,7 +243,7 @@ namespace ProyectoAplicacionWeb.Controllers
             };
 
             CargarSelectLists(book);
-            return View(dto); 
+            return View(dto);
         }
 
         // POST: Books/Edit/5

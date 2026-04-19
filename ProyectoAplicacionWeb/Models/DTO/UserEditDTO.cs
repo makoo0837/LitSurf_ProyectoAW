@@ -23,7 +23,7 @@ namespace ProyectoAplicacionWeb.Models.DTO
 
         [DataType(DataType.Date)]
         [Display(Name = "Fecha de nacimiento")]
-        public DateOnly? Birthdate { get; set; }  // ← DateOnly para tu proyecto
+        public DateOnly? Birthdate { get; set; }
 
         [Required(ErrorMessage = "El correo es obligatorio")]
         [EmailAddress(ErrorMessage = "Correo inválido")]
@@ -33,7 +33,7 @@ namespace ProyectoAplicacionWeb.Models.DTO
 
         [Required(ErrorMessage = "El tipo de usuario es obligatorio")]
         [Display(Name = "Tipo de usuario")]
-        public string UserType { get; set; } = "";  
+        public string UserType { get; set; } = "";
 
         [DataType(DataType.Password)]
         [StringLength(100, MinimumLength = 8,

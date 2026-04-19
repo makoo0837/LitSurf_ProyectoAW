@@ -9,8 +9,8 @@
 <div class="row">
     <div class="col-md-6">
         <form asp-action="Edit" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-            <input type="hidden" asp-for="UserId" />
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+            <input type="hidden" asp-for="UserType" />
 
             <div class="mb-3">
                 <label asp-for="Username" class="form-label"></label>
@@ -35,7 +35,7 @@
                 <input asp-for="Birthdate" type="date" class="form-control" />
                 <span asp-validation-for="Birthdate" class="text-danger"></span>
             </div>
-
+           
             <div class="mb-3">
                 <label asp-for="Email" class="form-label"></label>
                 <input asp-for="Email" type="email" class="form-control" />

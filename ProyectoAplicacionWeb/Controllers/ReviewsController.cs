@@ -1,12 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using ProyectoAplicacionWeb.Models.LitSurf;
 using ProyectoAplicacionWeb.Models.DTO;
+using ProyectoAplicacionWeb.Models.LitSurf;
 
 namespace ProyectoAplicacionWeb.Controllers
 {

@@ -1,6 +1,6 @@
-using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using ProyectoAplicacionWeb.Models;
+using System.Diagnostics;
 
 namespace ProyectoAplicacionWeb.Controllers
 {

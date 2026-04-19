@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-
-namespace ProyectoAplicacionWeb.Models.LitSurf;
+﻿namespace ProyectoAplicacionWeb.Models.LitSurf;
 
 public partial class ShelfBook
 {
