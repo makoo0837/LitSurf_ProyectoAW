@@ -116,10 +116,22 @@ namespace ProyectoAplicacionWeb.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null) return NotFound();
+            System.Diagnostics.Debug.WriteLine($"🔍🔍🔍 [GET Edit] INICIO - id={id}");
+
+            if (id == null)
+            {
+                System.Diagnostics.Debug.WriteLine("❌ [GET Edit] id es null");
+                return NotFound();
+            }
 
             var user = await _context.Users.FindAsync(id);
-            if (user == null) return NotFound();
+            if (user == null)
+            {
+                System.Diagnostics.Debug.WriteLine($"❌ [GET Edit] Usuario {id} NO existe");
+                return NotFound();
+            }
+
+            System.Diagnostics.Debug.WriteLine($"✅ [GET Edit] Usuario encontrado: {user.Username}");
 
             var dto = new UserEditDTO
             {
@@ -129,11 +141,32 @@ namespace ProyectoAplicacionWeb.Controllers
                 Lastname = user.Lastname,
                 Birthdate = user.Birthdate,
                 Email = user.Email,
-                UserType = user.UserType
+                UserType = user.UserType  // 👈 No olvidar este campo
             };
 
             return View(dto);
         }
+        //[HttpGet]
+        //public async Task<IActionResult> Edit(int? id)
+        //{
+        //    if (id == null) return NotFound();
+
+        //    var user = await _context.Users.FindAsync(id);
+        //    if (user == null) return NotFound();
+
+        //    var dto = new UserEditDTO
+        //    {
+        //        UserId = user.UserId,
+        //        Username = user.Username,
+        //        Name = user.Name,
+        //        Lastname = user.Lastname,
+        //        Birthdate = user.Birthdate,
+        //        Email = user.Email,
+        //        UserType = user.UserType
+        //    };
+
+        //    return View(dto);
+        //}
 
         // POST: Users/Edit/5
         // To protect from overposting attacks, enable the specific properties you want to bind to.
