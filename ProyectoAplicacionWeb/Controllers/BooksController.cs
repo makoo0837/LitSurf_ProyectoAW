@@ -18,6 +18,7 @@ namespace ProyectoAplicacionWeb.Controllers
             _openLibrary = openLibrary;
         }
 
+
         private void CargarSelectLists(Book? book = null)
         {
             ViewData["AuthorId"] = new SelectList(
@@ -107,8 +108,9 @@ namespace ProyectoAplicacionWeb.Controllers
         // GET: Books/Create
         public IActionResult Create()
         {
+
             CargarSelectLists();
-            return View(); // Ahora espera BooksCreateDTO
+            return View(); 
         }
 
         //// POST: Books/Create
@@ -432,18 +434,18 @@ namespace ProyectoAplicacionWeb.Controllers
                 _context.Editorials.Add(editorialExistente);
                 await _context.SaveChangesAsync();
             }
-            var book = new Book
+            var dto = new BooksCreateDTO
             {
                 BookName = titulo,
                 Pages = paginas,
                 Cover = portada,
                 Isbn = isbn,
                 AuthorId = autorExistente.AuthorId,
-                EditorialId = editorialExistente?.EditorialId
+                EditorialId = editorialExistente?.EditorialId ?? 0
             };
 
-            CargarSelectLists(book);
-            return View("Create", book);
+            CargarSelectLists();
+            return View("Create", dto);
         }
     }
 }

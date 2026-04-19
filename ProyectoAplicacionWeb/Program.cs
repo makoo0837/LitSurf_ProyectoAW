@@ -8,8 +8,10 @@ builder.Services.AddControllersWithViews();
 
 
 //poner el builder de la base de datos
+//builder.Services.AddDbContext<LitSurfContext>(options =>
+//    options.UseSqlServer(builder.Configuration.GetConnectionString("Name=ConnectionStrings:dbContext")));
 builder.Services.AddDbContext<LitSurfContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("Name=ConnectionStrings:dbContext")));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("dbContext")));
 
 // web service de open library
 builder.Services.AddHttpClient<ProyectoAplicacionWeb.Services.OpenLibraryService>();
