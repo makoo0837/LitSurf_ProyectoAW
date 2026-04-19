@@ -1,4 +1,7 @@
-﻿namespace ProyectoAplicacionWeb.Models.LitSurf;
+﻿using Microsoft.AspNetCore.Mvc.ModelBinding;
+using System.ComponentModel.DataAnnotations;
+
+namespace ProyectoAplicacionWeb.Models.LitSurf;
 
 public partial class UserBook
 {
@@ -18,7 +21,9 @@ public partial class UserBook
 
     public DateTime LastUpdated { get; set; }
 
+    [BindNever] 
     public virtual Book Book { get; set; } = null!;
 
+    [BindNever] 
     public virtual User User { get; set; } = null!;
 }

@@ -1,61 +1,73 @@
 ﻿@model ProyectoAplicacionWeb.Models.LitSurf.UserBook
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Agregar libro a usuario";
 }
 
-<h1>Create</h1>
-
-<h4>UserBook</h4>
+<h1>Agregar libro a usuario</h1>
 <hr />
+
 <div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="UserId" class="control-label"></label>
-                <select asp-for="UserId" class ="form-control" asp-items="ViewBag.UserId"></select>
+    <div class="col-md-5">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="All" class="text-danger"></div>
+
+            <div class="form-group mb-3">
+                <label asp-for="UserId" class="control-label">Usuario</label>
+                <select asp-for="UserId" class="form-control" asp-items="ViewBag.UserId">
+                    <option value="">-- Seleccionar usuario --</option>
+                </select>
+                <span asp-validation-for="UserId" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="BookId" class="control-label"></label>
-                <select asp-for="BookId" class ="form-control" asp-items="ViewBag.BookId"></select>
+
+            <div class="form-group mb-3">
+                <label asp-for="BookId" class="control-label">Libro</label>
+                <select asp-for="BookId" class="form-control" asp-items="ViewBag.BookId">
+                    <option value="">-- Seleccionar libro --</option>
+                </select>
+                <span asp-validation-for="BookId" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Status" class="control-label"></label>
-                <input asp-for="Status" class="form-control" />
+
+            <div class="form-group mb-3">
+                <label asp-for="Status" class="control-label">Estado</label>
+                <select asp-for="Status" class="form-control">
+                    <option value="">-- Seleccionar estado --</option>
+                    <option value="Leyendo">Leyendo</option>
+                    <option value="Leido">Leído</option>
+                    <option value="PorLeer">Por leer</option>
+                </select>
                 <span asp-validation-for="Status" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Progress" class="control-label"></label>
-                <input asp-for="Progress" class="form-control" />
+
+            <div class="form-group mb-3">
+                <label asp-for="Progress" class="control-label">Progreso (%)</label>
+                <input asp-for="Progress" class="form-control"
+                       type="number" min="0" max="100" />
                 <span asp-validation-for="Progress" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="StartDate" class="control-label"></label>
-                <input asp-for="StartDate" class="form-control" />
+
+            <div class="form-group mb-3">
+                <label asp-for="StartDate" class="control-label">Fecha inicio</label>
+                <input asp-for="StartDate" class="form-control" type="datetime-local" />
                 <span asp-validation-for="StartDate" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="FinishDate" class="control-label"></label>
-                <input asp-for="FinishDate" class="form-control" />
+
+            <div class="form-group mb-3">
+                <label asp-for="FinishDate" class="control-label">Fecha fin</label>
+                <input asp-for="FinishDate" class="form-control" type="datetime-local" />
                 <span asp-validation-for="FinishDate" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="LastUpdated" class="control-label"></label>
-                <input asp-for="LastUpdated" class="form-control" />
-                <span asp-validation-for="LastUpdated" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
+
+            <div class="form-group mt-3">
+                <input type="submit" value="Guardar" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
             </div>
         </form>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }
