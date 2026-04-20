@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProyectoAplicacionWeb.Models.LitSurf;
+using ProyectoAplicacionWeb.Filters;
 
 namespace ProyectoAplicacionWeb.Controllers
 {
+    [RequireAdmin]
     public class AuthorsController : Controller
     {
         private readonly LitSurfContext _context;

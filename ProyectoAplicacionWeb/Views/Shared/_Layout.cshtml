@@ -10,25 +10,45 @@
 <body>
     <div id="vanta-bg"></div>
 
+    @{
+        var sessionUser = Context.Session.GetString("Username");
+        var sessionType = Context.Session.GetString("UserType");
+        bool isLoggedIn = !string.IsNullOrEmpty(sessionUser);
+        bool isAdmin = string.Equals(sessionType, "Admin", StringComparison.OrdinalIgnoreCase);
+        bool isUser = isLoggedIn && !isAdmin;
+    }
+
     <header>
         <nav class="navbar navbar-expand-lg navbar-light">
             <div class="container-fluid">
                 <a class="navbar-brand" asp-controller="Home" asp-action="Index">LitSurf</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarScroll" aria-controls="navbarScroll" aria-expanded="false" aria-label="Toggle navigation">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#navbarScroll" aria-controls="navbarScroll"
+                        aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                
+
                 <div class="collapse navbar-collapse" id="navbarScroll">
                     <ul class="navbar-nav me-auto my-2 my-lg-0 navbar-nav-scroll">
+
+                        @* Inicio: visible para todos *@
                         <li class="nav-item">
-                            <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Index")" 
-                               asp-controller="Home" asp-action="Index" id="btn-inicio">Inicio</a>
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">Inicio</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="MisLibros" id="btn-misLibros">Mis Libros</a>
-                        </li>
+
+                        @* Mis Libros: solo usuario regular logueado *@
+                        @if (isUser)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="MisLibros">Mis Libros</a>
+                            </li>
+                        }
+
+                        @* Explorar: visible para todos *@
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="navbarScrollingDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <a class="nav-link dropdown-toggle" href="#"
+                                   id="navbarScrollingDropdown" role="button"
+                                   data-bs-toggle="dropdown" aria-expanded="false">
                                 Explorar
                             </a>
                             <ul class="dropdown-menu" aria-labelledby="navbarScrollingDropdown">
@@ -38,32 +58,85 @@
                                 <li><a class="dropdown-item" asp-controller="Home" asp-action="Comunidad">Comunidad</a></li>
                             </ul>
                         </li>
+
+                        @* Admin: solo admins *@
+                        @if (isAdmin)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link fw-semibold" style="color:#e8a020;"
+                                       asp-controller="Admin" asp-action="Dashboard">
+                                    Admin
+                                </a>
+                            </li>
+                        }
+
                     </ul>
 
-                   
                     <div class="d-flex align-items-center gap-2">
-                        <!-- ✅ Apunta a SearchController, action Index, parámetro "q" -->
-                        <form class="d-flex" asp-controller="Search" asp-action="Index" method="get">
-                            <input class="form-control me-2"
-                                   type="search"
-                                   name="q"
-                                   placeholder="Buscar libros..."
-                                   aria-label="Search" />
-                            <button class="btn btn-outline-success" type="submit">Buscar</button>
-                        </form>
-                        
-                        <a class="nav-link" asp-controller="Profile" asp-action="Index" id="btn-miPerfil">Mi Perfil</a>
-                        <a class="nav-link position-relative" asp-controller="Notifications" asp-action="Index" id="btn-notificaciones">
-                            Notificaciones
-                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">
-                                3
-                            </span>
-                        </a>
+
+                        @* Búsqueda: solo logueados *@
+                        @if (isLoggedIn)
+                        {
+                            <form class="d-flex" asp-controller="Search" asp-action="Index" method="get">
+                                <input class="form-control me-2" type="search" name="q"
+                                       placeholder="Buscar libros..." aria-label="Search" />
+                                <button class="btn btn-outline-success" type="submit">Buscar</button>
+                            </form>
+                        }
+
+                        @if (isLoggedIn)
+                        {
+                            <div class="dropdown">
+                                <button class="btn btn-outline-secondary dropdown-toggle" type="button"
+                                        id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
+                                    @sessionUser
+                                    @if (isAdmin)
+                                    {
+                                        <span class="badge bg-warning text-dark ms-1">Admin</span>
+                                    }
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
+                                    @if (isAdmin)
+                                    {
+                                        <li>
+                                            <a class="dropdown-item fw-semibold"
+                                                   asp-controller="Admin" asp-action="Dashboard">
+                                                Panel de administración
+                                            </a>
+                                        </li>
+                                        <li><hr class="dropdown-divider"></li>
+                                    }
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="dropdown-item text-danger fw-semibold">
+                                                Cerrar sesión
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        }
+                        else
+                        {
+                            @* Sin sesión: botón de login *@
+                            <a asp-controller="Account" asp-action="Login" class="btn btn-primary">
+                                Iniciar sesión
+                            </a>
+                        }
                     </div>
                 </div>
             </div>
         </nav>
     </header>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mx-3 mt-2" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
 
     <div class="container py-4">
         <main role="main" class="pb-3">
@@ -74,7 +147,6 @@
     <footer class="footer">
         <div class="container">
             <div class="footer-grid">
-
                 <div class="footer-links">
                     <h4>Comunidad</h4>
                     <ul>
@@ -91,9 +163,7 @@
                         <li><a href="mailto:contacto@litsurf.com">Contacto</a></li>
                     </ul>
                 </div>
-           
             </div>
-            
             <div class="footer-bottom">
                 <p>&copy; @DateTime.Now.Year - LitSurf. Todos los derechos reservados.</p>
             </div>
@@ -108,22 +178,22 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.fog.min.js"></script>
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            if (typeof VANTA !== 'undefined') {
-                VANTA.FOG({
-                    el: "#vanta-bg",
-                    mouseControls: true,
-                    touchControls: true,
-                    gyroControls: false,
-                    minHeight: 200.00,
-                    minWidth: 200.00,
-                    highlightColor: 0x518194,
-                    midtoneColor: 0x4e8fda,
-                    lowlightColor: 0x3e7db9,
-                    baseColor: 0xabc5dd,
-                    blurFactor: 0.80
-                });
-            }
+        document.addEventListener("DOMContentLoaded", function () {
+        if (typeof VANTA !== 'undefined') {
+        VANTA.FOG({
+        el: "#vanta-bg",
+        mouseControls: true,
+        touchControls: true,
+        gyroControls: false,
+        minHeight: 200.00,
+        minWidth: 200.00,
+        highlightColor: 0x518194,
+        midtoneColor: 0x4e8fda,
+        lowlightColor: 0x3e7db9,
+        baseColor: 0xabc5dd,
+        blurFactor: 0.80
+        });
+        }
         });
     </script>
 </body>

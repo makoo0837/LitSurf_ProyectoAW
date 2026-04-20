@@ -13,8 +13,20 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<LitSurfContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("dbContext")));
 
+// sesion
+builder.Services.AddDistributedMemoryCache();          // almacén en memoria
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30); // expira en 30 min
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+    options.Cookie.Name = ".LitSurf.Session";
+});
+
 // web service de open library
 builder.Services.AddHttpClient<ProyectoAplicacionWeb.Services.OpenLibraryService>();
+
+builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
 
@@ -33,10 +45,16 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+app.UseSession();
+
 app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
+//app.MapControllerRoute(
+//    name: "default",
+//    pattern: "{controller=Account}/{action=Login}/{id?}");
 
 app.Run();

@@ -3,9 +3,11 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using ProyectoAplicacionWeb.DTOs;
 using ProyectoAplicacionWeb.Models.LitSurf;
+using ProyectoAplicacionWeb.Filters;
 
 namespace ProyectoAplicacionWeb.Controllers
 {
+    [RequireAdmin]
     public class UserBooksController : Controller
     {
         private readonly LitSurfContext _context;

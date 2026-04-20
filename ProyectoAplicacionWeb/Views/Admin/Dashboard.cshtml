@@ -1,0 +1,238 @@
+﻿@{
+    ViewData["Title"] = "Panel de administración";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+
+<style>
+    .admin-wrap {
+        font-family: 'Nunito', sans-serif;
+    }
+
+    /* Header */
+    .admin-header {
+        margin-bottom: 2rem;
+    }
+
+    .admin-title {
+        font-size: 1.9rem;
+        font-weight: 800;
+        color: #1a4a70;
+        text-shadow: 0 1px 0 rgba(255,255,255,0.7);
+        line-height: 1.1;
+    }
+
+    .admin-subtitle {
+        font-size: 0.95rem;
+        color: #4a7a9a;
+        font-weight: 600;
+        margin-top: 0.2rem;
+    }
+
+    /* Tarjetas de estadísticas */
+    .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.2rem;
+        margin-bottom: 2rem;
+    }
+
+    @@media (max-width: 900px) { .stat-grid { grid-template-columns: repeat(2,1fr); } }
+    @@media (max-width: 500px) { .stat-grid { grid-template-columns: 1fr; } }
+
+    .stat-card {
+        border-radius: 18px;
+        padding: 1.4rem 1.5rem 1rem;
+        position: relative;
+        overflow: hidden;
+        border: 1.5px solid rgba(255,255,255,0.55);
+        box-shadow:
+            0 6px 24px rgba(30,80,160,0.13),
+            0 1px 0 rgba(255,255,255,0.5) inset;
+        transition: transform 0.18s, box-shadow 0.18s;
+        text-decoration: none;
+        display: block;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 32px rgba(30,80,160,0.2), 0 1px 0 rgba(255,255,255,0.5) inset;
+    }
+
+    /* Brillo interno tipo Frutiger Aero */
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 50%;
+        background: linear-gradient(180deg, rgba(255,255,255,0.28) 0%, transparent 100%);
+        border-radius: 18px 18px 0 0;
+        pointer-events: none;
+    }
+
+    .stat-card-blue   { background: linear-gradient(145deg, #5baee8 0%, #2171c0 100%); }
+    .stat-card-green  { background: linear-gradient(145deg, #4dc88a 0%, #1a8a50 100%); }
+    .stat-card-amber  { background: linear-gradient(145deg, #f5c842 0%, #d08a10 100%); }
+    .stat-card-teal   { background: linear-gradient(145deg, #38c8c8 0%, #0e8a8a 100%); }
+
+    .stat-number {
+        font-size: 2.6rem;
+        font-weight: 800;
+        color: #fff;
+        line-height: 1;
+        text-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+
+    .stat-label {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: rgba(255,255,255,0.88);
+        margin-top: 0.3rem;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    .stat-link {
+        display: inline-block;
+        margin-top: 1rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: rgba(255,255,255,0.75);
+        border-top: 1px solid rgba(255,255,255,0.25);
+        padding-top: 0.6rem;
+        width: 100%;
+        transition: color 0.15s;
+    }
+
+    .stat-card:hover .stat-link { color: #fff; }
+
+    /* Panel de gestión */
+    .mgmt-panel {
+        background: linear-gradient(160deg,
+            rgba(255,255,255,0.65) 0%,
+            rgba(210,235,255,0.5) 100%);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1.5px solid rgba(255,255,255,0.65);
+        border-radius: 20px;
+        padding: 1.8rem;
+        box-shadow:
+            0 6px 24px rgba(30,80,160,0.1),
+            0 1px 0 rgba(255,255,255,0.6) inset;
+    }
+
+    .mgmt-title {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #1a4a70;
+        margin-bottom: 1.1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .mgmt-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.7rem;
+    }
+
+    @@media (max-width: 700px) { .mgmt-grid { grid-template-columns: repeat(2,1fr); } }
+
+    .mgmt-btn {
+        display: block;
+        text-align: center;
+        padding: 0.6rem 0.5rem;
+        border-radius: 12px;
+        font-family: 'Nunito', sans-serif;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #1a5080;
+        text-decoration: none;
+        background: linear-gradient(180deg,
+            rgba(255,255,255,0.82) 0%,
+            rgba(210,235,255,0.7) 100%);
+        border: 1.5px solid rgba(140,200,240,0.45);
+        box-shadow:
+            0 2px 8px rgba(30,80,160,0.08),
+            0 1px 0 rgba(255,255,255,0.8) inset;
+        transition: all 0.15s;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .mgmt-btn::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 50%;
+        background: linear-gradient(180deg, rgba(255,255,255,0.4) 0%, transparent 100%);
+        border-radius: 12px 12px 0 0;
+        pointer-events: none;
+    }
+
+    .mgmt-btn:hover {
+        background: linear-gradient(180deg,
+            rgba(190,225,255,0.95) 0%,
+            rgba(150,205,245,0.85) 100%);
+        border-color: rgba(80,160,220,0.6);
+        color: #0d3a60;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(30,80,160,0.15), 0 1px 0 rgba(255,255,255,0.9) inset;
+        text-decoration: none;
+    }
+</style>
+
+<div class="admin-wrap">
+    <div class="admin-header">
+        <div class="admin-title">Panel de administración</div>
+        <div class="admin-subtitle">Bienvenido, @Context.Session.GetString("Name")</div>
+    </div>
+
+    <div class="stat-grid">
+        <a asp-controller="Users" asp-action="Index" class="stat-card stat-card-blue">
+            <div class="stat-number">@ViewBag.TotalUsers</div>
+            <div class="stat-label">Usuarios registrados</div>
+            <div class="stat-link">Ver todos</div>
+        </a>
+
+        <a asp-controller="Books" asp-action="Index" class="stat-card stat-card-green">
+            <div class="stat-number">@ViewBag.TotalBooks</div>
+            <div class="stat-label">Libros en catálogo</div>
+            <div class="stat-link">Ver todos</div>
+        </a>
+
+        <a asp-controller="Reviews" asp-action="Index" class="stat-card stat-card-amber">
+            <div class="stat-number">@ViewBag.TotalReviews</div>
+            <div class="stat-label">Reseñas</div>
+            <div class="stat-link">Ver todas</div>
+        </a>
+
+        <a asp-controller="Shelves" asp-action="Index" class="stat-card stat-card-teal">
+            <div class="stat-number">@ViewBag.TotalShelves</div>
+            <div class="stat-label">Libreros creados</div>
+            <div class="stat-link">Ver todos</div>
+        </a>
+    </div>
+
+    <div class="mgmt-panel">
+        <div class="mgmt-title">Gestión de datos</div>
+        <div class="mgmt-grid">
+            @foreach (var (label, ctrl) in new[] {
+                ("Usuarios",            "Users"),
+                ("Libros",              "Books"),
+                ("Autores",             "Authors"),
+                ("Géneros",             "Genres"),
+                ("Editoriales",         "Editorials"),
+                ("Idiomas",             "Languages"),
+                ("Reseñas",             "Reviews"),
+                ("Libreros",            "Shelves"),
+                ("Libros en libreros",  "ShelfBooks"),
+                ("Libros de usuarios",  "UserBooks"),
+                ("Actividades",         "Activities"),
+            })
+            {
+                <a asp-controller="@ctrl" asp-action="Index" class="mgmt-btn">@label</a>
+            }
+        </div>
+    </div>
+</div>

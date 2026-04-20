@@ -4,9 +4,11 @@ using Microsoft.EntityFrameworkCore;
 using ProyectoAplicacionWeb.Models.DTO;
 using ProyectoAplicacionWeb.Models.LitSurf;
 using ProyectoAplicacionWeb.Services;
+using ProyectoAplicacionWeb.Filters;
 
 namespace ProyectoAplicacionWeb.Controllers
 {
+    [RequireAdmin]
     public class BooksController : Controller
     {
         private readonly LitSurfContext _context;
