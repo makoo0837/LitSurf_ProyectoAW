@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ProyectoAplicacionWeb.Models.LitSurf;
+using ProyectoAplicacionWeb.Repositories;
+using ProyectoAplicacionWeb.Repositories.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +14,13 @@ builder.Services.AddControllersWithViews();
 //    options.UseSqlServer(builder.Configuration.GetConnectionString("Name=ConnectionStrings:dbContext")));
 builder.Services.AddDbContext<LitSurfContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("dbContext")));
+
+builder.Services.AddScoped<IBookRepository, BookRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
+builder.Services.AddScoped<IShelfRepository, ShelfRepository>();
+builder.Services.AddScoped<IShelfBookRepository, ShelfBookRepository>();
+builder.Services.AddScoped<IActivityRepository, ActivityRepository>();
 
 // sesion
 builder.Services.AddDistributedMemoryCache();          // almacén en memoria
