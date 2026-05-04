@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using ProyectoAplicacionWeb.Models.LitSurf;
 using ProyectoAplicacionWeb.Repositories;
 using ProyectoAplicacionWeb.Repositories.Interfaces;
+using ProyectoAplicacionWeb.Services;
+using ProyectoAplicacionWeb.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,6 +23,12 @@ builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
 builder.Services.AddScoped<IShelfRepository, ShelfRepository>();
 builder.Services.AddScoped<IShelfBookRepository, ShelfBookRepository>();
 builder.Services.AddScoped<IActivityRepository, ActivityRepository>();
+
+builder.Services.AddScoped<IBookService, BookService>();
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IReviewService, ReviewService>();
+builder.Services.AddScoped<IShelfService, ShelfService>();
+builder.Services.AddScoped<IActivityService, ActivityService>();
 
 // sesion
 builder.Services.AddDistributedMemoryCache();          // almacén en memoria
