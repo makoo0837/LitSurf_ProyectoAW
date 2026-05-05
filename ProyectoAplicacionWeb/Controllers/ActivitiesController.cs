@@ -1,18 +1,21 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using ProyectoAplicacionWeb.Filters;
 using ProyectoAplicacionWeb.Models.DTO;
 using ProyectoAplicacionWeb.Models.LitSurf;
-using ProyectoAplicacionWeb.Filters;
+using ProyectoAplicacionWeb.Services.Interfaces;
 namespace ProyectoAplicacionWeb.Controllers
 {
     [RequireAdmin]
     public class ActivitiesController : Controller
     {
         private readonly LitSurfContext _context;
+        private readonly IActivityService _activityService;
 
-        public ActivitiesController(LitSurfContext context)
+        public ActivitiesController(IActivityService activityService, LitSurfContext context)
         {
+            _activityService = activityService;
             _context = context;
         }
         private void CargarSelectLists(Activity? activity = null)
@@ -25,29 +28,17 @@ namespace ProyectoAplicacionWeb.Controllers
         // GET: Activities
         public async Task<IActionResult> Index()
         {
-            var activities = await _context.Activities
-                .Select(a => new ActivityDTO
-                {
-                    ActivityId = a.ActivityId,
-                    BookName = a.Book.BookName,
-                    Username = a.User.Username,
-                    ActionType = a.ActionType,
-                    ActionDate = a.ActionDate
-                })
-                .ToListAsync();
+            var activities = await _activityService.GetAllActivitiesAsync();
             return View(activities);
         }
 
         // GET: Activities/Details/5
+
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null) return NotFound();
 
-            var activity = await _context.Activities
-                .Include(a => a.Book)
-                .Include(a => a.User)
-                .FirstOrDefaultAsync(m => m.ActivityId == id);
-
+            var activity = await _activityService.GetByIdAsync(id.Value);
             if (activity == null) return NotFound();
 
             return View(activity);
@@ -65,29 +56,16 @@ namespace ProyectoAplicacionWeb.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(
-            [Bind("ActivityId,UserId,BookId,ActionType,ActionDate")]
-            Activity activity)
+        public async Task<IActionResult> Create([Bind("ActivityId,UserId,BookId,ActionType")] Activity activity)
         {
             ModelState.Remove("User");
             ModelState.Remove("Book");
 
             if (ModelState.IsValid)
             {
-                try
-                {
-                    activity.ActionDate = DateTime.Now;
-                    _context.Add(activity);
-                    await _context.SaveChangesAsync();
-
-                    TempData["Success"] = "Actividad registrada exitosamente";
-                    return RedirectToAction(nameof(Index));
-                }
-                catch (Exception ex)
-                {
-                    ModelState.AddModelError("",
-                        $"Error al guardar: {ex.InnerException?.Message}");
-                }
+                await _activityService.RegisterActivityAsync(activity);
+                TempData["Success"] = "Actividad registrada exitosamente";
+                return RedirectToAction(nameof(Index));
             }
 
             CargarSelectLists(activity);
@@ -99,7 +77,7 @@ namespace ProyectoAplicacionWeb.Controllers
         {
             if (id == null) return NotFound();
 
-            var activity = await _context.Activities.FindAsync(id);
+            var activity = await _activityService.GetByIdAsync(id.Value);
             if (activity == null) return NotFound();
 
             CargarSelectLists(activity);
@@ -111,10 +89,7 @@ namespace ProyectoAplicacionWeb.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(
-            int id,
-            [Bind("ActivityId,UserId,BookId,ActionType,ActionDate")]
-            Activity activity)
+        public async Task<IActionResult> Edit(int id, [Bind("ActivityId,UserId,BookId,ActionType,ActionDate")] Activity activity)
         {
             if (id != activity.ActivityId) return NotFound();
 
@@ -123,16 +98,8 @@ namespace ProyectoAplicacionWeb.Controllers
 
             if (ModelState.IsValid)
             {
-                try
-                {
-                    _context.Update(activity);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!ActivityExists(activity.ActivityId)) return NotFound();
-                    else throw;
-                }
+                await _activityService.UpdateActivityAsync(activity);
+                TempData["Success"] = "Actividad actualizada exitosamente";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -140,16 +107,13 @@ namespace ProyectoAplicacionWeb.Controllers
             return View(activity);
         }
 
+
         // GET: Activities/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null) return NotFound();
 
-            var activity = await _context.Activities
-                .Include(a => a.Book)
-                .Include(a => a.User)
-                .FirstOrDefaultAsync(m => m.ActivityId == id);
-
+            var activity = await _activityService.GetByIdAsync(id.Value);
             if (activity == null) return NotFound();
 
             return View(activity);
@@ -160,18 +124,10 @@ namespace ProyectoAplicacionWeb.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var activity = await _context.Activities.FindAsync(id);
-            if (activity != null)
-                _context.Activities.Remove(activity);
-
-            await _context.SaveChangesAsync();
+            await _activityService.DeleteActivityAsync(id);
+            TempData["Success"] = "Actividad eliminada exitosamente";
             return RedirectToAction(nameof(Index));
         }
 
-
-        private bool ActivityExists(int id)
-        {
-            return _context.Activities.Any(e => e.ActivityId == id);
-        }
     }
 }
