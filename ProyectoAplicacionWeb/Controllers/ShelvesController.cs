@@ -1,9 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using ProyectoAplicacionWeb.Filters;
 using ProyectoAplicacionWeb.Models.DTO;
 using ProyectoAplicacionWeb.Models.LitSurf;
-using ProyectoAplicacionWeb.Filters;
+using ProyectoAplicacionWeb.Services.Interfaces;
 
 namespace ProyectoAplicacionWeb.Controllers
 {
@@ -11,9 +12,11 @@ namespace ProyectoAplicacionWeb.Controllers
     public class ShelvesController : Controller
     {
         private readonly LitSurfContext _context;
+        private readonly IShelfService _shelfService;
 
-        public ShelvesController(LitSurfContext context)
+        public ShelvesController(IShelfService shelfService, LitSurfContext context)
         {
+            _shelfService = shelfService;
             _context = context;
         }
         private void CargarSelectLists(Shelf? shelf = null)
@@ -25,15 +28,7 @@ namespace ProyectoAplicacionWeb.Controllers
         // GET: Shelves
         public async Task<IActionResult> Index()
         {
-            var shelves = await _context.Shelves
-                .Select(s => new ShelfDTO
-                {
-                    ShelfId = s.ShelfId,
-                    ShelfName = s.ShelfName,
-                    Username = s.User.Username,
-                    CreatedAt = s.CreatedAt
-                })
-                .ToListAsync();
+            var shelves = await _shelfService.GetAllShelvesAsync();
             return View(shelves);
         }
 
@@ -42,10 +37,7 @@ namespace ProyectoAplicacionWeb.Controllers
         {
             if (id == null) return NotFound();
 
-            var shelf = await _context.Shelves
-                .Include(s => s.User)
-                .FirstOrDefaultAsync(m => m.ShelfId == id);
-
+            var shelf = await _shelfService.GetByIdAsync(id.Value);
             if (shelf == null) return NotFound();
 
             return View(shelf);
@@ -61,31 +53,19 @@ namespace ProyectoAplicacionWeb.Controllers
         // POST: Shelves/Create
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(
-             [Bind("ShelfId,ShelfName,UserId")]
-            Shelf shelf)
+        public async Task<IActionResult> Create([Bind("ShelfId,ShelfName,UserId")] Shelf shelf)
         {
             ModelState.Remove("User");
             ModelState.Remove("ShelfBooks");
 
             if (ModelState.IsValid)
             {
-                try
-                {
-                    shelf.CreatedAt = DateTime.Now;
-                    _context.Add(shelf);
-                    await _context.SaveChangesAsync();
-
-                    TempData["Success"] = "Librero creado exitosamente";
-                    return RedirectToAction(nameof(Index));
-                }
-                catch (Exception ex)
-                {
-                    ModelState.AddModelError("",
-                        $"Error al guardar: {ex.InnerException?.Message}");
-                }
+                await _shelfService.CreateShelfAsync(shelf);
+                TempData["Success"] = "Librero creado exitosamente";
+                return RedirectToAction(nameof(Index));
             }
 
             CargarSelectLists(shelf);
@@ -97,7 +77,7 @@ namespace ProyectoAplicacionWeb.Controllers
         {
             if (id == null) return NotFound();
 
-            var shelf = await _context.Shelves.FindAsync(id);
+            var shelf = await _shelfService.GetByIdAsync(id.Value);
             if (shelf == null) return NotFound();
 
             CargarSelectLists(shelf);
@@ -109,10 +89,7 @@ namespace ProyectoAplicacionWeb.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(
-              int id,
-              [Bind("ShelfId,ShelfName,UserId,CreatedAt")]
-            Shelf shelf)
+        public async Task<IActionResult> Edit(int id, [Bind("ShelfId,ShelfName,UserId,CreatedAt")] Shelf shelf)
         {
             if (id != shelf.ShelfId) return NotFound();
 
@@ -121,16 +98,8 @@ namespace ProyectoAplicacionWeb.Controllers
 
             if (ModelState.IsValid)
             {
-                try
-                {
-                    _context.Update(shelf);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!ShelfExists(shelf.ShelfId)) return NotFound();
-                    else throw;
-                }
+                await _shelfService.UpdateShelfAsync(shelf);
+                TempData["Success"] = "Librero actualizado exitosamente";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -138,15 +107,13 @@ namespace ProyectoAplicacionWeb.Controllers
             return View(shelf);
         }
 
+
         // GET: Shelves/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null) return NotFound();
 
-            var shelf = await _context.Shelves
-                .Include(s => s.User)
-                .FirstOrDefaultAsync(m => m.ShelfId == id);
-
+            var shelf = await _shelfService.GetByIdAsync(id.Value);
             if (shelf == null) return NotFound();
 
             return View(shelf);
@@ -157,17 +124,10 @@ namespace ProyectoAplicacionWeb.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var shelf = await _context.Shelves.FindAsync(id);
-            if (shelf != null)
-                _context.Shelves.Remove(shelf);
-
-            await _context.SaveChangesAsync();
+            await _shelfService.DeleteShelfAsync(id);
+            TempData["Success"] = "Librero eliminado exitosamente";
             return RedirectToAction(nameof(Index));
         }
 
-        private bool ShelfExists(int id)
-        {
-            return _context.Shelves.Any(e => e.ShelfId == id);
-        }
     }
 }
