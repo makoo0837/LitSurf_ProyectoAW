@@ -1,9 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using ProyectoAplicacionWeb.Filters;
 using ProyectoAplicacionWeb.Models.DTO;
 using ProyectoAplicacionWeb.Models.LitSurf;
-using ProyectoAplicacionWeb.Filters;
+using ProyectoAplicacionWeb.Services.Interfaces;
 
 namespace ProyectoAplicacionWeb.Controllers
 {
@@ -11,9 +12,11 @@ namespace ProyectoAplicacionWeb.Controllers
     public class ShelfBooksController : Controller
     {
         private readonly LitSurfContext _context;
+        private readonly IShelfService _shelfService;
 
-        public ShelfBooksController(LitSurfContext context)
+        public ShelfBooksController(IShelfService shelfService, LitSurfContext context)
         {
+            _shelfService = shelfService;
             _context = context;
         }
         private void CargarSelectLists(ShelfBook? shelfBook = null)
@@ -27,15 +30,7 @@ namespace ProyectoAplicacionWeb.Controllers
         // GET: ShelfBooks
         public async Task<IActionResult> Index()
         {
-            var shelfBooks = await _context.ShelfBooks
-                .Select(s => new ShelfBooksDTO
-                {
-                    ShelfBookId = s.ShelfBookId,
-                    BookName = s.Book.BookName,
-                    ShelfName = s.Shelf.ShelfName,
-                    AddedDate = s.AddedDate
-                })
-                .ToListAsync();
+            var shelfBooks = await _shelfService.GetAllShelfBooksAsync();
             return View(shelfBooks);
         }
 
@@ -44,11 +39,7 @@ namespace ProyectoAplicacionWeb.Controllers
         {
             if (id == null) return NotFound();
 
-            var shelfBook = await _context.ShelfBooks
-                .Include(s => s.Book)
-                .Include(s => s.Shelf)
-                .FirstOrDefaultAsync(m => m.ShelfBookId == id);
-
+            var shelfBook = await _shelfService.GetShelfBookByIdAsync(id.Value);
             if (shelfBook == null) return NotFound();
 
             return View(shelfBook);
@@ -64,42 +55,27 @@ namespace ProyectoAplicacionWeb.Controllers
         // POST: ShelfBooks/Create
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(
-            [Bind("ShelfBookId,ShelfId,BookId")]
-            ShelfBook shelfBook)
+        public async Task<IActionResult> Create([Bind("ShelfBookId,ShelfId,BookId")] ShelfBook shelfBook)
         {
             ModelState.Remove("Book");
             ModelState.Remove("Shelf");
 
-            // Verificar duplicado
-            if (await _context.ShelfBooks.AnyAsync(s =>
-                s.ShelfId == shelfBook.ShelfId &&
-                s.BookId == shelfBook.BookId))
-            {
-                ModelState.AddModelError("",
-                    "Este libro ya está en ese librero.");
-                CargarSelectLists(shelfBook);
-                return View(shelfBook);
-            }
-
             if (ModelState.IsValid)
             {
-                try
-                {
-                    shelfBook.AddedDate = DateTime.Now;
-                    _context.Add(shelfBook);
-                    await _context.SaveChangesAsync();
+                var (success, error) = await _shelfService.AddBookToShelfAsync(shelfBook);
 
-                    TempData["Success"] = "Libro agregado al librero exitosamente";
-                    return RedirectToAction(nameof(Index));
-                }
-                catch (Exception ex)
+                if (!success)
                 {
-                    ModelState.AddModelError("",
-                        $"Error al guardar: {ex.InnerException?.Message}");
+                    ModelState.AddModelError("", error!);
+                    CargarSelectLists(shelfBook);
+                    return View(shelfBook);
                 }
+
+                TempData["Success"] = "Libro agregado al librero exitosamente";
+                return RedirectToAction(nameof(Index));
             }
 
             CargarSelectLists(shelfBook);
@@ -111,7 +87,7 @@ namespace ProyectoAplicacionWeb.Controllers
         {
             if (id == null) return NotFound();
 
-            var shelfBook = await _context.ShelfBooks.FindAsync(id);
+            var shelfBook = await _shelfService.GetShelfBookByIdAsync(id.Value);
             if (shelfBook == null) return NotFound();
 
             CargarSelectLists(shelfBook);
@@ -123,10 +99,7 @@ namespace ProyectoAplicacionWeb.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(
-             int id,
-             [Bind("ShelfBookId,ShelfId,BookId,AddedDate")]
-            ShelfBook shelfBook)
+        public async Task<IActionResult> Edit(int id, [Bind("ShelfBookId,ShelfId,BookId,AddedDate")] ShelfBook shelfBook)
         {
             if (id != shelfBook.ShelfBookId) return NotFound();
 
@@ -135,16 +108,8 @@ namespace ProyectoAplicacionWeb.Controllers
 
             if (ModelState.IsValid)
             {
-                try
-                {
-                    _context.Update(shelfBook);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!ShelfBookExists(shelfBook.ShelfBookId)) return NotFound();
-                    else throw;
-                }
+                await _shelfService.UpdateShelfBookAsync(shelfBook);
+                TempData["Success"] = "Registro actualizado exitosamente";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -157,32 +122,22 @@ namespace ProyectoAplicacionWeb.Controllers
         {
             if (id == null) return NotFound();
 
-            var shelfBook = await _context.ShelfBooks
-                .Include(s => s.Book)
-                .Include(s => s.Shelf)
-                .FirstOrDefaultAsync(m => m.ShelfBookId == id);
-
+            var shelfBook = await _shelfService.GetShelfBookByIdAsync(id.Value);
             if (shelfBook == null) return NotFound();
 
             return View(shelfBook);
         }
 
         // POST: ShelfBooks/Delete/5
+
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var shelfBook = await _context.ShelfBooks.FindAsync(id);
-            if (shelfBook != null)
-                _context.ShelfBooks.Remove(shelfBook);
-
-            await _context.SaveChangesAsync();
+            await _shelfService.RemoveBookFromShelfAsync(id);
+            TempData["Success"] = "Libro eliminado del librero exitosamente";
             return RedirectToAction(nameof(Index));
         }
 
-        private bool ShelfBookExists(int id)
-        {
-            return _context.ShelfBooks.Any(e => e.ShelfBookId == id);
-        }
     }
 }
