@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using ProyectoAplicacionWeb.Filters;
 using ProyectoAplicacionWeb.Models.LitSurf;
+using ProyectoAplicacionWeb.Repositories.Interfaces;
 
 namespace ProyectoAplicacionWeb.Controllers
 {
@@ -9,19 +10,25 @@ namespace ProyectoAplicacionWeb.Controllers
     [RequireAdmin]
     public class AdminController : Controller
     {
-        private readonly LitSurfContext _context;
+        private readonly IUserRepository _userRepository;
+        private readonly IBookRepository _bookRepository;
+        private readonly IReviewRepository _reviewRepository;
+        private readonly IShelfRepository _shelfRepository;
 
-        public AdminController(LitSurfContext context)
+        public AdminController(IUserRepository userRepository, IBookRepository bookRepository,IReviewRepository reviewRepository, IShelfRepository shelfRepository)
         {
-            _context = context;
+            _userRepository = userRepository;
+            _bookRepository = bookRepository;
+            _reviewRepository = reviewRepository;
+            _shelfRepository = shelfRepository;
         }
 
         public async Task<IActionResult> Dashboard()
         {
-            ViewBag.TotalUsers = await _context.Users.CountAsync();
-            ViewBag.TotalBooks = await _context.Books.CountAsync();
-            ViewBag.TotalReviews = await _context.Reviews.CountAsync();
-            ViewBag.TotalShelves = await _context.Shelves.CountAsync();
+            ViewBag.TotalUsers = (await _userRepository.GetAllAsync()).Count();
+            ViewBag.TotalBooks = (await _bookRepository.GetAllAsync()).Count();
+            ViewBag.TotalReviews = (await _reviewRepository.GetAllAsync()).Count();
+            ViewBag.TotalShelves = (await _shelfRepository.GetAllAsync()).Count();
             return View();
         }
     }
