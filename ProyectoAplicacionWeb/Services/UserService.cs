@@ -84,7 +84,11 @@ namespace ProyectoAplicacionWeb.Services
             await _userRepository.UpdateAsync(user);
             return (true, null);
         }
+        public async Task<bool> EmailExistsAsync(string email)
+            => await _userRepository.EmailExistsAsync(email);
 
+        public async Task<bool> UsernameExistsAsync(string username)
+            => await _userRepository.UsernameExistsAsync(username);
         public async Task DeleteUserAsync(int id)
         {
             await _userRepository.DeleteAsync(id);

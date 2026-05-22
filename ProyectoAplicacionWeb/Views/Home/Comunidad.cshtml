@@ -1,6 +1,144 @@
 ﻿@{
     ViewData["Title"] = "Comunidad";
     <link rel="stylesheet" href="~/css/estiloComunidad.css" asp-append-version="true" />
+
+    var actividad = ViewBag.Actividad as List<ProyectoAplicacionWeb.Models.LitSurf.Activity> ?? new();
+    var isLoggedIn = Context.Session.GetString("UserId") != null;
+
+    string[] colores = { "cv-1", "cv-2", "cv-3", "cv-4", "cv-5", "cv-6", "cv-7" };
+    string Color(int id) => colores[id % colores.Length];
+
+    string AccionTexto(string tipo) => tipo switch
+    {
+        "termino" => "terminó de leer",
+        "empezo" => "empezó a leer",
+        "resena" => "escribió una reseña de",
+        "agrego" => "agregó al librero",
+        _ => "interactuó con"
+    };
+
+    string TiempoRelativo(DateTime f)
+    {
+        var d = DateTime.Now - f;
+        if (d.TotalMinutes < 60) return $"hace {(int)d.TotalMinutes} min";
+        if (d.TotalHours < 24) return $"hace {(int)d.TotalHours} h";
+        if (d.TotalDays < 7) return $"hace {(int)d.TotalDays} días";
+        return f.ToString("dd MMM");
+    }
+}
+
+<div class="com-wrap">
+    <div class="com-header">
+        <h1 class="com-title">Comunidad</h1>
+        <p class="com-sub">Lo que está leyendo la comunidad</p>
+    </div>
+
+    <div class="com-filters">
+        <button class="com-filter-btn active"
+                onclick="filterActivity(this,'todos')">
+            Todos
+        </button>
+        <button class="com-filter-btn"
+                onclick="filterActivity(this,'termino')">
+            Terminaron
+        </button>
+        <button class="com-filter-btn"
+                onclick="filterActivity(this,'empezo')">
+            Empezaron
+        </button>
+        <button class="com-filter-btn"
+                onclick="filterActivity(this,'resena')">
+            Reseñas
+        </button>
+        <button class="com-filter-btn"
+                onclick="filterActivity(this,'agrego')">
+            Agregaron
+        </button>
+    </div>
+
+    @if (!actividad.Any())
+    {
+        <div style="text-align:center;padding:3rem;color:#5a8ab0;">
+            <div style="font-size:3rem;">🌊</div>
+            <p style="font-weight:700;margin-top:0.5rem;">
+                Aún no hay actividad en la comunidad
+            </p>
+            @if (isLoggedIn)
+            {
+                <p style="font-size:0.88rem;">
+                    ¡Agrega libros a tu lista para que aparezcan aquí!
+                </p>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Login"
+                   class="btn-pin btn-pin-shelf"
+                   style="display:inline-block;margin-top:0.8rem;text-decoration:none;">
+                    Inicia sesión para participar
+                </a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="com-feed" id="comFeed">
+            @foreach (var act in actividad)
+            {
+                <div class="af-item" data-type="@act.ActionType">
+
+                    <div class="af-avatar @Color(act.UserId)"
+                         style="display:flex;align-items:center;justify-content:center;
+                        font-weight:800;color:#fff;font-size:0.9rem;">
+                        @(act.User?.Username?[0].ToString().ToUpper() ?? "?")
+                    </div>
+
+                    <div class="af-content">
+                        <div class="af-text">
+                            <span class="af-name">@act.User?.Username</span>
+                            @AccionTexto(act.ActionType)
+                            <span class="af-book">@act.Book?.BookName</span>
+                        </div>
+                        <div class="af-meta">
+                            <span class="af-time">@TiempoRelativo(act.ActionDate)</span>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(act.Book?.Cover))
+                    {
+                        <div class="af-thumb">
+                            <img src="@act.Book.Cover" alt="@act.Book.BookName"
+                                 class="cover-img"
+                                 style="width:48px;height:64px;object-fit:cover;border-radius:6px;" />
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="af-thumb @Color(act.BookId)"></div>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function filterActivity(btn, type) {
+            document.querySelectorAll('.com-filter-btn')
+                    .forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            document.querySelectorAll('.af-item').forEach(item => {
+                item.style.display =
+                    (type === 'todos' || item.dataset.type === type) ? '' : 'none';
+            });
+        }
+    </script>
+}
+
+@* @{
+    ViewData["Title"] = "Comunidad";
+    <link rel="stylesheet" href="~/css/estiloComunidad.css" asp-append-version="true" />
 }
 
 <div class="com-wrap">
@@ -191,3 +329,4 @@
         }
     </script>
 }
+ *@

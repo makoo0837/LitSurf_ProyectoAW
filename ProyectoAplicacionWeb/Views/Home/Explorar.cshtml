@@ -1,200 +1,102 @@
 ﻿@{
     ViewData["Title"] = "Explorar";
     <link rel="stylesheet" href="~/css/estiloExplorar.css" asp-append-version="true" />
+
+    var libros = ViewBag.Libros as List<ProyectoAplicacionWeb.Models.LitSurf.Book> ?? new();
+    var enLibrero = ViewBag.EnLibrero as HashSet<int> ?? new();
+    var isLoggedIn = Context.Session.GetString("UserId") != null;
+
+    string[] colores = { "cv-1", "cv-2", "cv-3", "cv-4", "cv-5", "cv-6", "cv-7" };
+    string Color(int id) => colores[id % colores.Length];
 }
 
 <div class="exp-wrap">
     <div class="exp-section">
         <div class="exp-section-head">
-            <h2 class="exp-section-title">Tendencias</h2>
-            <span class="exp-section-sub" id="genreLabel">Todos los generos</span>
+            <h2 class="exp-section-title">Catálogo</h2>
+            <span class="exp-section-sub" id="genreLabel">Todos los géneros</span>
         </div>
 
-        <div class="exp-books-grid" id="booksGrid">
+        @if (!libros.Any())
+        {
+            <div style="text-align:center;padding:3rem;color:#5a8ab0;">
+                <div style="font-size:3rem;">📚</div>
+                <p style="font-weight:700;margin-top:0.5rem;">El catálogo está vacío</p>
+            </div>
+        }
+        else
+        {
+            <div class="exp-books-grid" id="booksGrid">
+                @{
+                    int rank = 1;
+                }
+                @foreach (var libro in libros)
+                {
+                    var yaAgregado = enLibrero.Contains(libro.BookId);
 
-            <div class="exp-book-card" data-genre="fantasy" data-title="fourth wing" data-author="rebecca yarros">
-                <div class="ebc-rank">1</div>
-                <div class="ebc-cover cv-2">
-                    <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="Fourth Wing" class="cover-img" />
-                    <div class="ebc-overlay">
-                        <button class="btn-pin btn-pin-shelf">+ Librero</button>
+                    <div class="exp-book-card"
+                         data-genre="@(libro.Genre?.GenreName?.ToLower() ?? "")"
+                         data-title="@libro.BookName.ToLower()"
+                         data-author="@(libro.Author?.AuthorName?.ToLower() ?? "")">
+
+                        <div class="ebc-rank">@rank</div>
+
+                        <div class="ebc-cover @Color(libro.BookId)">
+                            @if (!string.IsNullOrEmpty(libro.Cover))
+                            {
+                                <img src="@libro.Cover" alt="@libro.BookName" class="cover-img" />
+                            }
+                            <div class="ebc-overlay">
+                                @if (isLoggedIn)
+                                {
+                                    @if (yaAgregado)
+                                    {
+                                        <span class="btn-pin" style="background:rgba(40,180,80,0.85);cursor:default;">
+                                            ✓ En tu lista
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <form asp-controller="Home" asp-action="QuickAdd" method="post" style="display:inline;">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="bookId" value="@libro.BookId" />
+                                            <button type="submit" class="btn-pin btn-pin-shelf" style="border:none; text-decoration:none;">
+                                                + Mi lista
+                                            </button>
+                                        </form>
+                                    }
+                                }
+                                else
+                                {
+                                    <a asp-controller="Account" asp-action="Login"
+                                       class="btn-pin btn-pin-shelf"
+                                       style="text-decoration:none;">
+                                        Iniciar sesión
+                                    </a>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="ebc-info">
+                            <div class="ebc-title">@libro.BookName</div>
+                            <div class="ebc-author">@(libro.Author?.AuthorName ?? "Autor desconocido")</div>
+                            <span class="ebc-tag">@(libro.Genre?.GenreName ?? "Sin género")</span>
+                        </div>
                     </div>
-                </div>
-                <div class="ebc-info">
-                    <div class="ebc-title">Fourth Wing</div>
-                    <div class="ebc-author">Rebecca Yarros</div>
-                    <span class="ebc-tag gc-fantasy">Fantasy</span>
-                </div>
+                    rank++;
+                }
             </div>
 
-            <div class="exp-book-card" data-genre="literary" data-title="james" data-author="percival everett">
-                <div class="ebc-rank">2</div>
-                <div class="ebc-cover cv-5">
-                    <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="James" class="cover-img" />
-                    <div class="ebc-overlay">
-                        <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                    </div>
-                </div>
-                <div class="ebc-info">
-                    <div class="ebc-title">James</div>
-                    <div class="ebc-author">Percival Everett</div>
-                    <span class="ebc-tag gc-literary">Literaria</span>
-                </div>
+            <div class="no-results" id="noResults" style="display:none;">
+                No se encontraron libros.
             </div>
-
-            <div class="exp-book-card" data-genre="scifi" data-title="klara and the sun" data-author="kazuo ishiguro">
-                <div class="ebc-rank">3</div>
-                <div class="ebc-cover cv-1">
-                    <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="Klara and the Sun" class="cover-img" />
-                    <div class="ebc-overlay">
-                        <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                    </div>
-                </div>
-                <div class="ebc-info">
-                    <div class="ebc-title">Klara and the Sun</div>
-                    <div class="ebc-author">Kazuo Ishiguro</div>
-                    <span class="ebc-tag gc-scifi">Sci-Fi</span>
-                </div>
-            </div>
-
-            <div class="exp-book-card" data-genre="fantasy scifi" data-title="a psalm for the wild-built" data-author="becky chambers">
-                <div class="ebc-rank">4</div>
-                <div class="ebc-cover cv-3">
-                    <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="A Psalm for the Wild-Built" class="cover-img" />
-                    <div class="ebc-overlay">
-                        <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                    </div>
-                </div>
-                <div class="ebc-info">
-                    <div class="ebc-title">A Psalm for the Wild-Built</div>
-                    <div class="ebc-author">Becky Chambers</div>
-                    <span class="ebc-tag gc-scifi">Sci-Fi</span>
-                </div>
-            </div>
-
-            <div class="exp-book-card" data-genre="mystery literary" data-title="piranesi" data-author="susanna clarke">
-                <div class="ebc-rank">5</div>
-                <div class="ebc-cover cv-7">
-                    <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="Piranesi" class="cover-img" />
-                    <div class="ebc-overlay">
-                        <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                    </div>
-                </div>
-                <div class="ebc-info">
-                    <div class="ebc-title">Piranesi</div>
-                    <div class="ebc-author">Susanna Clarke</div>
-                    <span class="ebc-tag gc-mystery">Misterio</span>
-                </div>
-            </div>
-
-            <div class="exp-book-card" data-genre="fantasy" data-title="the way of kings" data-author="brandon sanderson">
-                <div class="ebc-rank">6</div>
-                <div class="ebc-cover cv-4">
-                    <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="The Way of Kings" class="cover-img" />
-                    <div class="ebc-overlay">
-                        <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                    </div>
-                </div>
-                <div class="ebc-info">
-                    <div class="ebc-title">The Way of Kings</div>
-                    <div class="ebc-author">Brandon Sanderson</div>
-                    <span class="ebc-tag gc-fantasy">Fantasy</span>
-                </div>
-            </div>
-
-            <div class="exp-book-card" data-genre="historical literary" data-title="pachinko" data-author="min jin lee">
-                <div class="ebc-rank">7</div>
-                <div class="ebc-cover cv-6">
-                    <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="Pachinko" class="cover-img" />
-                    <div class="ebc-overlay">
-                        <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                    </div>
-                </div>
-                <div class="ebc-info">
-                    <div class="ebc-title">Pachinko</div>
-                    <div class="ebc-author">Min Jin Lee</div>
-                    <span class="ebc-tag gc-historical">Historica</span>
-                </div>
-            </div>
-
-            <div class="exp-book-card" data-genre="scifi literary" data-title="the dispossessed" data-author="ursula k le guin">
-                <div class="ebc-rank">8</div>
-                <div class="ebc-cover cv-1">
-                    <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="The Dispossessed" class="cover-img" />
-                    <div class="ebc-overlay">
-                        <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                    </div>
-                </div>
-                <div class="ebc-info">
-                    <div class="ebc-title">The Dispossessed</div>
-                    <div class="ebc-author">Ursula K. Le Guin</div>
-                    <span class="ebc-tag gc-scifi">Sci-Fi</span>
-                </div>
-            </div>
-
-            <div class="exp-book-card" data-genre="nonfiction" data-title="braiding sweetgrass" data-author="robin wall kimmerer">
-                <div class="ebc-rank">9</div>
-                <div class="ebc-cover cv-3">
-                    <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="Braiding Sweetgrass" class="cover-img" />
-                    <div class="ebc-overlay">
-                        <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                    </div>
-                </div>
-                <div class="ebc-info">
-                    <div class="ebc-title">Braiding Sweetgrass</div>
-                    <div class="ebc-author">Robin Wall Kimmerer</div>
-                    <span class="ebc-tag gc-nonfiction">No Ficcion</span>
-                </div>
-            </div>
-
-            <div class="exp-book-card" data-genre="literary" data-title="never let me go" data-author="kazuo ishiguro">
-                <div class="ebc-rank">10</div>
-                <div class="ebc-cover cv-5">
-                    <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="Never Let Me Go" class="cover-img" />
-                    <div class="ebc-overlay">
-                        <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                    </div>
-                </div>
-                <div class="ebc-info">
-                    <div class="ebc-title">Never Let Me Go</div>
-                    <div class="ebc-author">Kazuo Ishiguro</div>
-                    <span class="ebc-tag gc-literary">Literaria</span>
-                </div>
-            </div>
-
-        </div>
-
-       
-        <div class="no-results" id="noResults" style="display:none;">
-            No se encontraron libros para esta busqueda.
-        </div>
-
+        }
     </div>
-
 </div>
 
 @section Scripts {
     <script>
-        const genreLabels = {
-            todos: 'Todos los generos',
-            fantasy: 'Fantasy',
-            scifi: 'Ciencia Ficcion',
-            literary: 'Literaria',
-            mystery: 'Misterio',
-            historical: 'Historica',
-            romance: 'Romance',
-            nonfiction: 'No Ficcion'
-        };
-
         let currentGenre = 'todos';
-
-        function selectGenre(btn, genre) {
-            document.querySelectorAll('.genre-card').forEach(b => b.classList.remove('active-genre'));
-            btn.classList.add('active-genre');
-            currentGenre = genre;
-            document.getElementById('genreLabel').textContent = genreLabels[genre];
-            applyFilters();
-        }
 
         function liveSearch(query) {
             applyFilters(query.toLowerCase().trim());
@@ -204,17 +106,16 @@
             const cards = document.querySelectorAll('.exp-book-card');
             let visible = 0;
 
-            cards.forEach((card, i) => {
-                const genres  = card.dataset.genre  || '';
-                const title   = card.dataset.title  || '';
-                const author  = card.dataset.author || '';
+            cards.forEach(card => {
+                const genre  = card.dataset.genre  || '';
+                const title  = card.dataset.title  || '';
+                const author = card.dataset.author || '';
 
-                const genreMatch = currentGenre === 'todos' || genres.includes(currentGenre);
+                const genreMatch  = currentGenre === 'todos' || genre.includes(currentGenre);
                 const searchMatch = query === '' || title.includes(query) || author.includes(query);
 
                 if (genreMatch && searchMatch) {
                     card.style.display = '';
-                    // Actualizar numeros de ranking visibles
                     visible++;
                     const rankEl = card.querySelector('.ebc-rank');
                     if (rankEl) rankEl.textContent = visible;
@@ -223,7 +124,8 @@
                 }
             });
 
-            document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
+            document.getElementById('noResults').style.display =
+                visible === 0 ? 'block' : 'none';
         }
     </script>
 }

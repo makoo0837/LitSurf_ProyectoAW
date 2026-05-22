@@ -1,0 +1,478 @@
+﻿@model ProyectoAplicacionWeb.Models.DTO.UserRegisterDTO
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LitSurf – Crear cuenta</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap"
+          rel="stylesheet" />
+    <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+
+            body {
+                min-height: 100vh;
+                font-family: 'Nunito', sans-serif;
+                background: linear-gradient(160deg,
+                    #c8dff0 0%, #7ab3d8 30%,
+                    #4a8fc0 60%, #2d6fa8 100%);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 2rem 1rem;
+                position: relative;
+                overflow-x: hidden;
+            }
+
+            body::before {
+                content: '';
+                position: fixed;
+                width: 600px; height: 600px;
+                border-radius: 50%;
+                background: radial-gradient(circle,
+                    rgba(255,255,255,0.18) 0%, transparent 70%);
+                top: -150px; left: -150px;
+                pointer-events: none;
+            }
+
+            body::after {
+                content: '';
+                position: fixed;
+                width: 400px; height: 400px;
+                border-radius: 50%;
+                background: radial-gradient(circle,
+                    rgba(150,210,255,0.22) 0%, transparent 70%);
+                bottom: -80px; right: -80px;
+                pointer-events: none;
+            }
+
+            .register-wrap {
+                width: 100%;
+                max-width: 480px;
+                position: relative;
+                z-index: 1;
+            }
+
+            /* Marca */
+            .brand {
+                text-align: center;
+                margin-bottom: 1.5rem;
+            }
+
+            .brand-name {
+                font-size: 2.6rem;
+                font-weight: 800;
+                color: #fff;
+                text-shadow: 0 2px 12px rgba(0,80,160,0.35),
+                             0 1px 0 rgba(255,255,255,0.5);
+                letter-spacing: -0.5px;
+                line-height: 1;
+            }
+
+            .brand-sub {
+                font-size: 0.95rem;
+                color: rgba(255,255,255,0.82);
+                font-weight: 400;
+                margin-top: 0.2rem;
+                text-shadow: 0 1px 4px rgba(0,60,120,0.3);
+            }
+
+            /* Tarjeta glassmorphism */
+            .card-glass {
+                background: linear-gradient(160deg,
+                    rgba(255,255,255,0.72) 0%,
+                    rgba(220,240,255,0.58) 100%);
+                backdrop-filter: blur(18px);
+                -webkit-backdrop-filter: blur(18px);
+                border: 1.5px solid rgba(255,255,255,0.7);
+                border-radius: 22px;
+                padding: 2rem 2rem 1.5rem;
+                box-shadow:
+                    0 8px 32px rgba(30,90,160,0.18),
+                    0 2px 0 rgba(255,255,255,0.6) inset,
+                    0 -1px 0 rgba(100,160,220,0.2) inset;
+            }
+
+            .card-title {
+                font-size: 1.15rem;
+                font-weight: 700;
+                color: #1a5a8a;
+                margin-bottom: 1.4rem;
+                text-align: center;
+            }
+
+            /* Separador de secciones */
+            .section-divider {
+                display: flex;
+                align-items: center;
+                gap: 0.7rem;
+                margin: 1.2rem 0 1rem;
+            }
+
+            .section-divider span {
+                font-size: 0.78rem;
+                font-weight: 700;
+                color: #4a80aa;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                white-space: nowrap;
+            }
+
+            .section-divider::before,
+            .section-divider::after {
+                content: '';
+                flex: 1;
+                height: 1px;
+                background: rgba(100,160,210,0.35);
+            }
+
+            /* Grid de dos columnas */
+            .field-row {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 0.8rem;
+            }
+
+            /* Campos */
+            .field-group { margin-bottom: 0.9rem; }
+
+            .field-label {
+                display: block;
+                font-size: 0.78rem;
+                font-weight: 700;
+                color: #2a6090;
+                margin-bottom: 0.3rem;
+                text-transform: uppercase;
+                letter-spacing: 0.4px;
+            }
+
+            .field-input {
+                width: 100%;
+                padding: 0.6rem 0.9rem;
+                border-radius: 12px;
+                border: 1.5px solid rgba(100,170,230,0.45);
+                background: rgba(255,255,255,0.75);
+                font-family: 'Nunito', sans-serif;
+                font-size: 0.93rem;
+                color: #1a3a5c;
+                outline: none;
+                transition: all 0.2s;
+                box-shadow: 0 2px 6px rgba(60,120,180,0.08) inset;
+            }
+
+            .field-input::placeholder { color: #8ab0cc; }
+
+            .field-input:focus {
+                border-color: #4a9fd4;
+                background: rgba(255,255,255,0.92);
+                box-shadow:
+                    0 0 0 3px rgba(74,159,212,0.18),
+                    0 2px 6px rgba(60,120,180,0.08) inset;
+            }
+
+            .field-input.input-error {
+                border-color: rgba(220,60,60,0.5);
+                background: rgba(255,240,240,0.8);
+            }
+
+            /* Mensajes de error */
+            .error-box {
+                background: rgba(255,80,80,0.1);
+                border: 1px solid rgba(220,60,60,0.3);
+                color: #8b1a1a;
+                border-radius: 10px;
+                padding: 0.6rem 1rem;
+                margin-bottom: 1rem;
+                font-size: 0.85rem;
+                font-weight: 600;
+            }
+
+            .field-error {
+                font-size: 0.75rem;
+                color: #c0392b;
+                font-weight: 600;
+                margin-top: 0.25rem;
+                display: block;
+            }
+
+            /* Indicador de fuerza de contraseña */
+            .pw-strength-wrap {
+                margin-top: 0.4rem;
+            }
+
+            .pw-strength-bar {
+                height: 4px;
+                border-radius: 4px;
+                background: rgba(100,160,210,0.2);
+                overflow: hidden;
+            }
+
+            .pw-strength-fill {
+                height: 100%;
+                border-radius: 4px;
+                width: 0%;
+                transition: width 0.3s, background 0.3s;
+            }
+
+            .pw-strength-label {
+                font-size: 0.72rem;
+                font-weight: 700;
+                margin-top: 0.2rem;
+                color: #7a9ab8;
+            }
+
+            /* Botón principal */
+            .btn-register {
+                width: 100%;
+                padding: 0.75rem;
+                border: none;
+                border-radius: 14px;
+                font-family: 'Nunito', sans-serif;
+                font-size: 1rem;
+                font-weight: 700;
+                color: #fff;
+                cursor: pointer;
+                margin-top: 0.8rem;
+                position: relative;
+                overflow: hidden;
+                background: linear-gradient(180deg,
+                    #5bb8f5 0%, #2a80c8 45%, #1a60a8 100%);
+                box-shadow:
+                    0 4px 16px rgba(30,100,200,0.35),
+                    0 1px 0 rgba(255,255,255,0.35) inset,
+                    0 -2px 0 rgba(0,50,120,0.25) inset;
+                text-shadow: 0 1px 3px rgba(0,40,100,0.4);
+                transition: all 0.15s;
+            }
+
+            .btn-register::before {
+                content: '';
+                position: absolute;
+                top: 0; left: 0; right: 0;
+                height: 50%;
+                background: linear-gradient(180deg,
+                    rgba(255,255,255,0.22) 0%, transparent 100%);
+                border-radius: 14px 14px 0 0;
+                pointer-events: none;
+            }
+
+            .btn-register:hover {
+                background: linear-gradient(180deg,
+                    #72c8ff 0%, #3a90d8 45%, #2070b8 100%);
+                box-shadow:
+                    0 6px 20px rgba(30,100,200,0.45),
+                    0 1px 0 rgba(255,255,255,0.4) inset,
+                    0 -2px 0 rgba(0,50,120,0.3) inset;
+                transform: translateY(-1px);
+            }
+
+            .btn-register:active { transform: translateY(1px); }
+
+            /* Link a login */
+            .login-link {
+                text-align: center;
+                margin-top: 1.2rem;
+                font-size: 0.88rem;
+                color: #4a7090;
+                font-weight: 600;
+            }
+
+            .login-link a {
+                color: #1a70c0;
+                font-weight: 700;
+                text-decoration: none;
+            }
+
+            .login-link a:hover { text-decoration: underline; }
+
+            /* Responsive */
+            @@media (max-width: 480px) {
+                .field-row { grid-template-columns: 1fr; }
+                .card-glass { padding: 1.5rem 1.2rem; }
+            }
+    </style>
+</head>
+<body>
+    <div class="register-wrap">
+
+        <!-- Marca -->
+        <div class="brand">
+            <div class="brand-name">LitSurf</div>
+            <div class="brand-sub">Tu rincón literario</div>
+        </div>
+
+        <!-- Tarjeta -->
+        <div class="card-glass">
+            <div class="card-title">Crear cuenta</div>
+
+            <!-- Errores globales -->
+            @if (!ViewData.ModelState.IsValid)
+            {
+                var globalErrors = ViewData.ModelState[""]?.Errors;
+                if (globalErrors != null && globalErrors.Any())
+                {
+                    <div class="error-box">
+                        @foreach (var e in globalErrors)
+                        {
+                            <div>@e.ErrorMessage</div>
+                        }
+                    </div>
+                }
+            }
+
+            <form method="post" asp-action="Register" asp-controller="Account">
+                @Html.AntiForgeryToken()
+
+                <!-- Nombre y Apellido -->
+                <div class="field-row">
+                    <div class="field-group">
+                        <label class="field-label" asp-for="Name">Nombre</label>
+                        <input asp-for="Name" class="field-input"
+                               placeholder="Tu nombre" autocomplete="given-name" />
+                        <span asp-validation-for="Name" class="field-error"></span>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" asp-for="Lastname">Apellido</label>
+                        <input asp-for="Lastname" class="field-input"
+                               placeholder="Tu apellido" autocomplete="family-name" />
+                        <span asp-validation-for="Lastname" class="field-error"></span>
+                    </div>
+                </div>
+
+                <!-- Usuario -->
+                <div class="field-group">
+                    <label class="field-label" asp-for="Username">Nombre de usuario</label>
+                    <input asp-for="Username" class="field-input"
+                           placeholder="ej: lector_curioso" autocomplete="username" />
+                    <span asp-validation-for="Username" class="field-error"></span>
+                </div>
+
+                <!-- Correo -->
+                <div class="field-group">
+                    <label class="field-label" asp-for="Email">Correo electrónico</label>
+                    <input asp-for="Email" type="email" class="field-input"
+                           placeholder="tu@correo.com" autocomplete="email" />
+                    <span asp-validation-for="Email" class="field-error"></span>
+                </div>
+
+                <!-- Fecha de nacimiento -->
+                <div class="field-group">
+                    <label class="field-label" asp-for="Birthdate">
+                        Fecha de nacimiento
+                        <span style="font-weight:400;text-transform:none;color:#7a9ab8;">
+                            (opcional)
+                        </span>
+                    </label>
+                    <input asp-for="Birthdate" type="date" class="field-input" />
+                    <span asp-validation-for="Birthdate" class="field-error"></span>
+                </div>
+
+                <!-- Separador contraseña -->
+                <div class="section-divider">
+                    <span>Seguridad</span>
+                </div>
+
+                <!-- Contraseña -->
+                <div class="field-group">
+                    <label class="field-label" asp-for="Password">Contraseña</label>
+                    <input asp-for="Password" type="password" class="field-input"
+                           id="pwInput" placeholder="Mínimo 8 caracteres"
+                           autocomplete="new-password"
+                           oninput="checkPwStrength(this.value)" />
+                    <span asp-validation-for="Password" class="field-error"></span>
+
+                    <!-- Barra de fuerza -->
+                    <div class="pw-strength-wrap">
+                        <div class="pw-strength-bar">
+                            <div class="pw-strength-fill" id="pwFill"></div>
+                        </div>
+                        <div class="pw-strength-label" id="pwLabel"></div>
+                    </div>
+                </div>
+
+                <!-- Confirmar contraseña -->
+                <div class="field-group">
+                    <label class="field-label" asp-for="ConfirmPassword">
+                        Confirmar contraseña
+                    </label>
+                    <input asp-for="ConfirmPassword" type="password" class="field-input"
+                           id="pwConfirm" placeholder="Repite tu contraseña"
+                           autocomplete="new-password"
+                           oninput="checkPwMatch()" />
+                    <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+                    <span class="field-error" id="matchError" style="display:none;">
+                        Las contraseñas no coinciden
+                    </span>
+                </div>
+
+                <button type="submit" class="btn-register">
+                    Crear mi cuenta
+                </button>
+            </form>
+
+            <div class="login-link">
+                ¿Ya tienes cuenta?
+                <a asp-controller="Account" asp-action="Login">Inicia sesión</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+    <script>
+        // Indicador de fuerza de contraseña
+        function checkPwStrength(val) {
+        const fill  = document.getElementById('pwFill');
+        const label = document.getElementById('pwLabel');
+        let score = 0;
+
+        if (val.length >= 8)                    score++;
+        if (/[A-Z]/.test(val))                  score++;
+        if (/[0-9]/.test(val))                  score++;
+        if (/[^A-Za-z0-9]/.test(val))           score++;
+
+        const levels = [
+        { pct: '0%',   color: 'transparent',  text: '' },
+        { pct: '33%',  color: '#e74c3c',       text: 'Débil' },
+        { pct: '66%',  color: '#f39c12',       text: 'Regular' },
+        { pct: '85%',  color: '#2ecc71',       text: 'Buena' },
+        { pct: '100%', color: '#27ae60',       text: 'Fuerte ✓' },
+        ];
+
+        const lv = val.length === 0 ? levels[0] : levels[Math.min(score, 4)];
+        fill.style.width      = lv.pct;
+        fill.style.background = lv.color;
+        label.textContent     = lv.text;
+        label.style.color     = lv.color === 'transparent' ? '#7a9ab8' : lv.color;
+
+        checkPwMatch();
+        }
+
+        // Verificar que las contraseñas coincidan en tiempo real
+        function checkPwMatch() {
+        const pw      = document.getElementById('pwInput').value;
+        const confirm = document.getElementById('pwConfirm').value;
+        const err     = document.getElementById('matchError');
+        const input   = document.getElementById('pwConfirm');
+
+        if (confirm.length === 0) {
+        err.style.display = 'none';
+        input.classList.remove('input-error');
+        return;
+        }
+
+        if (pw !== confirm) {
+        err.style.display = 'block';
+        input.classList.add('input-error');
+        } else {
+        err.style.display = 'none';
+        input.classList.remove('input-error');
+        }
+        }
+    </script>
+</body>
+</html>

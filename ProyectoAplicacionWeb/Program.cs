@@ -48,7 +48,12 @@ builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
 
-
+// Seed de datos
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<LitSurfContext>();
+    await ProyectoAplicacionWeb.Data.DbInitializer.SeedAsync(context);
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
