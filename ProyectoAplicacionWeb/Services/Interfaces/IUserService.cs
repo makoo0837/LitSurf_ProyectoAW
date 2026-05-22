@@ -13,5 +13,7 @@ namespace ProyectoAplicacionWeb.Services.Interfaces
         Task<(bool success, string? error)> UpdateUserAsync(int id, UserEditDTO dto);
         Task DeleteUserAsync(int id);
         Task<bool> ExistsAsync(int id);
+        Task<bool> EmailExistsAsync(string email);
+        Task<bool> UsernameExistsAsync(string username);
     }
 }
