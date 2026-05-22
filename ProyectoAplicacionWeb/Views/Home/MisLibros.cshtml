@@ -1,270 +1,256 @@
 ﻿@{
     ViewData["Title"] = "Mis Libros";
     <link rel="stylesheet" href="~/css/estiloMisLibros.css" asp-append-version="true" />
+
+    var userBooks = ViewBag.UserBooks as List<ProyectoAplicacionWeb.Models.LitSurf.UserBook> ?? new();
+    var shelves = ViewBag.Shelves as List<ProyectoAplicacionWeb.Models.LitSurf.Shelf> ?? new();
+
+    string[] colores = { "cv-1", "cv-2", "cv-3", "cv-4", "cv-5", "cv-6", "cv-7" };
+    string Color(int id) => colores[id % colores.Length];
+
+    // Agrupar por estado
+    var leyendo = userBooks.Where(u => u.Status == "Leyendo").ToList();
+    var leidos = userBooks.Where(u => u.Status == "Leido").ToList();
+    var porLeer = userBooks.Where(u => u.Status == "PorLeer").ToList();
+    var favoritos = userBooks.Where(u => u.Status == "Favorito").ToList();
 }
-@* 
-@section Styles {
-    <link rel="stylesheet" href="~/css/estiloMisLibros.css" asp-append-version="true" />
-} *@
 
 <div class="mislib-wrap">
+
+    <!-- Sidebar -->
     <aside class="mislib-sidebar">
         <div class="sidebar-section">
-            <div class="sidebar-heading">Libreros</div>
+            <div class="sidebar-heading">Mis libreros</div>
             <ul class="shelf-nav">
-                <li class="shelf-nav-item active" onclick="switchShelf(this, 'leyendo')">
+                <li class="shelf-nav-item active"
+                    onclick="switchShelf(this,'leyendo')">
                     <span class="shelf-nav-label">Leyendo ahora</span>
-                    <span class="shelf-nav-count"></span>
+                    <span class="shelf-nav-count">@leyendo.Count</span>
                 </li>
-                <li class="shelf-nav-item" onclick="switchShelf(this, 'leidos')">
-                    <span class="shelf-nav-label">Leidos</span>
-                    <span class="shelf-nav-count"></span>
+                <li class="shelf-nav-item"
+                    onclick="switchShelf(this,'leidos')">
+                    <span class="shelf-nav-label">Leídos</span>
+                    <span class="shelf-nav-count">@leidos.Count</span>
                 </li>
-                <li class="shelf-nav-item" onclick="switchShelf(this, 'porleer')">
+                <li class="shelf-nav-item"
+                    onclick="switchShelf(this,'porleer')">
                     <span class="shelf-nav-label">Por leer</span>
-                    <span class="shelf-nav-count"></span>
-                </li>
-                <li class="shelf-nav-item" onclick="switchShelf(this, 'favoritos')">
-                    <span class="shelf-nav-label">Favoritos</span>
-                    <span class="shelf-nav-count"></span>
+                    <span class="shelf-nav-count">@porLeer.Count</span>
                 </li>
             </ul>
         </div>
+
+        <!-- Botón agregar libro -->
+        <div style="margin-top:1.5rem;">
+            <a asp-controller="Home" asp-action="Explorar"
+               class="btn-pin btn-pin-shelf"
+               style="display:block;text-align:center;text-decoration:none;
+                padding:0.6rem;">
+                + Agregar libros
+            </a>
+        </div>
     </aside>
 
+    <!-- Contenido principal -->
     <div class="mislib-main">
         <div class="mislib-header">
             <div>
                 <h1 class="mislib-title" id="shelfTitle">Leyendo ahora</h1>
-                <span class="mislib-count" id="shelfCount">libros</span>
+                <span class="mislib-count" id="shelfCount">
+                    @leyendo.Count libro(s)
+                </span>
             </div>
-            <select class="sort-select" onchange="sortBooks(this.value)">
-                <option value="reciente">Mas reciente</option>
-                <option value="titulo">Titulo A-Z</option>
-                <option value="autor">Autor A-Z</option>
-            </select>
         </div>
 
-        <div class="books-table-wrap">
-            <table class="books-table">
-                <thead>
-                    <tr>
-                        <th class="col-cover"></th>
-                        <th class="col-title">Titulo</th>
-                        <th class="col-author">Autor</th>
-                        <th class="col-rating">Calificacion</th>
-                        <th class="col-date">Fecha</th>
-                        <th class="col-actions">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody id="booksBody">
-                    <tr class="book-row" data-shelf="leyendo">
-                        <td class="col-cover">
-                            <div class="book-thumb cv-2">
-                                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="" class="cover-img" />
-                                <div class="thumb-prog"><div class="thumb-prog-fill" style="width:67%"></div></div>
-                            </div>
-                        </td>
-                        <td class="col-title">
-                            <div class="book-row-title">La ciudad y la ciudad</div>
-                            <div class="book-row-sub">67% completado</div>
-                        </td>
-                        <td class="col-author">China Mieville</td>
-                        <td class="col-rating"><span class="no-rating">Sin calificar</span></td>
-                        <td class="col-date">Mar 2026</td>
-                        <td class="col-actions">
-                            <button class="btn-pin btn-pin-shelf">Continuar</button>
-                            <button class="btn-pin btn-pin-review">Reseñar</button>
-                        </td>
-                    </tr>
-                    <tr class="book-row" data-shelf="leyendo">
-                        <td class="col-cover">
-                            <div class="book-thumb cv-3">
-                                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="" class="cover-img" />
-                                <div class="thumb-prog"><div class="thumb-prog-fill" style="width:32%"></div></div>
-                            </div>
-                        </td>
-                        <td class="col-title">
-                            <div class="book-row-title">Braiding Sweetgrass</div>
-                            <div class="book-row-sub">32% completado</div>
-                        </td>
-                        <td class="col-author">Robin Wall Kimmerer</td>
-                        <td class="col-rating"><span class="no-rating">Sin calificar</span></td>
-                        <td class="col-date">Feb 2026</td>
-                        <td class="col-actions">
-                            <button class="btn-pin btn-pin-shelf">Continuar</button>
-                            <button class="btn-pin btn-pin-review">Reseñar</button>
-                        </td>
-                    </tr>
-                    <tr class="book-row" data-shelf="leyendo">
-                        <td class="col-cover">
-                            <div class="book-thumb cv-5">
-                                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="" class="cover-img" />
-                                <div class="thumb-prog"><div class="thumb-prog-fill" style="width:89%"></div></div>
-                            </div>
-                        </td>
-                        <td class="col-title">
-                            <div class="book-row-title">Klara and the Sun</div>
-                            <div class="book-row-sub">89% completado</div>
-                        </td>
-                        <td class="col-author">Kazuo Ishiguro</td>
-                        <td class="col-rating"><span class="no-rating">Sin calificar</span></td>
-                        <td class="col-date">Ene 2026</td>
-                        <td class="col-actions">
-                            <button class="btn-pin btn-pin-shelf">Continuar</button>
-                            <button class="btn-pin btn-pin-review">Reseñar</button>
-                        </td>
-                    </tr>
-                    <tr class="book-row" data-shelf="leidos" style="display:none">
-                        <td class="col-cover">
-                            <div class="book-thumb cv-1">
-                                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="" class="cover-img" />
-                            </div>
-                        </td>
-                        <td class="col-title"><div class="book-row-title">The Dispossessed</div></td>
-                        <td class="col-author">Ursula K. Le Guin</td>
-                        <td class="col-rating"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></td>
-                        <td class="col-date">Dic 2025</td>
-                        <td class="col-actions">
-                            <button class="btn-pin btn-pin-review">Ver reseña</button>
-                        </td>
-                    </tr>
-                    <tr class="book-row" data-shelf="leidos" style="display:none">
-                        <td class="col-cover">
-                            <div class="book-thumb cv-7">
-                                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="" class="cover-img" />
-                            </div>
-                        </td>
-                        <td class="col-title"><div class="book-row-title">Pachinko</div></td>
-                        <td class="col-author">Min Jin Lee</td>
-                        <td class="col-rating"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9734;</span></td>
-                        <td class="col-date">Nov 2025</td>
-                        <td class="col-actions">
-                            <button class="btn-pin btn-pin-review">Ver reseña</button>
-                        </td>
-                    </tr>
-                    <tr class="book-row" data-shelf="leidos" style="display:none">
-                        <td class="col-cover">
-                            <div class="book-thumb cv-4">
-                                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="" class="cover-img" />
-                            </div>
-                        </td>
-                        <td class="col-title"><div class="book-row-title">Piranesi</div></td>
-                        <td class="col-author">Susanna Clarke</td>
-                        <td class="col-rating"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></td>
-                        <td class="col-date">Oct 2025</td>
-                        <td class="col-actions">
-                            <button class="btn-pin btn-pin-review">Ver reseña</button>
-                        </td>
-                    </tr>
-                    <tr class="book-row" data-shelf="leidos" style="display:none">
-                        <td class="col-cover">
-                            <div class="book-thumb cv-6">
-                                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="" class="cover-img" />
-                            </div>
-                        </td>
-                        <td class="col-title"><div class="book-row-title">Never Let Me Go</div></td>
-                        <td class="col-author">Kazuo Ishiguro</td>
-                        <td class="col-rating"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9734;</span></td>
-                        <td class="col-date">Sep 2025</td>
-                        <td class="col-actions">
-                            <button class="btn-pin btn-pin-review">Ver reseña</button>
-                        </td>
-                    </tr>
-                    <tr class="book-row" data-shelf="porleer" style="display:none">
-                        <td class="col-cover">
-                            <div class="book-thumb cv-3">
-                                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="" class="cover-img" />
-                            </div>
-                        </td>
-                        <td class="col-title"><div class="book-row-title">James</div></td>
-                        <td class="col-author">Percival Everett</td>
-                        <td class="col-rating"><span class="no-rating">Sin calificar</span></td>
-                        <td class="col-date">Feb 2026</td>
-                        <td class="col-actions">
-                            <button class="btn-pin btn-pin-shelf">Empezar</button>
-                            <button class="btn-pin btn-pin-remove">Quitar</button>
-                        </td>
-                    </tr>
-                    <tr class="book-row" data-shelf="porleer" style="display:none">
-                        <td class="col-cover">
-                            <div class="book-thumb cv-2">
-                                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="" class="cover-img" />
-                            </div>
-                        </td>
-                        <td class="col-title"><div class="book-row-title">Fourth Wing</div></td>
-                        <td class="col-author">Rebecca Yarros</td>
-                        <td class="col-rating"><span class="no-rating">Sin calificar</span></td>
-                        <td class="col-date">Ene 2026</td>
-                        <td class="col-actions">
-                            <button class="btn-pin btn-pin-shelf">Empezar</button>
-                            <button class="btn-pin btn-pin-remove">Quitar</button>
-                        </td>
-                    </tr>
-                    <tr class="book-row" data-shelf="favoritos" style="display:none">
-                        <td class="col-cover">
-                            <div class="book-thumb cv-7">
-                                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="" class="cover-img" />
-                            </div>
-                        </td>
-                        <td class="col-title"><div class="book-row-title">The Dispossessed</div></td>
-                        <td class="col-author">Ursula K. Le Guin</td>
-                        <td class="col-rating"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></td>
-                        <td class="col-date">Dic 2025</td>
-                        <td class="col-actions">
-                            <button class="btn-pin btn-pin-review">Ver reseña</button>
-                        </td>
-                    </tr>
-                    <tr class="book-row" data-shelf="favoritos" style="display:none">
-                        <td class="col-cover">
-                            <div class="book-thumb cv-5">
-                                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="" class="cover-img" />
-                            </div>
-                        </td>
-                        <td class="col-title"><div class="book-row-title">Piranesi</div></td>
-                        <td class="col-author">Susanna Clarke</td>
-                        <td class="col-rating"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></td>
-                        <td class="col-date">Oct 2025</td>
-                        <td class="col-actions">
-                            <button class="btn-pin btn-pin-review">Ver reseña</button>
-                        </td>
-                    </tr>
+        @if (!userBooks.Any())
+        {
+            <div style="text-align:center;padding:3rem;color:#5a8ab0;">
+                <div style="font-size:3rem;">📖</div>
+                <p style="font-weight:700;margin-top:0.5rem;">
+                    Aún no tienes libros en tu lista
+                </p>
+                <a asp-controller="Home" asp-action="Explorar"
+                   class="btn-pin btn-pin-shelf"
+                   style="display:inline-block;margin-top:0.8rem;text-decoration:none;">
+                    Explorar catálogo
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="books-table-wrap">
+                <table class="books-table">
+                    <thead>
+                        <tr>
+                            <th class="col-cover"></th>
+                            <th class="col-title">Título</th>
+                            <th class="col-author">Autor</th>
+                            <th class="col-rating">Progreso</th>
+                            <th class="col-actions">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="booksBody">
 
-                </tbody>
-            </table>
-        </div>
+                        @* ── LEYENDO ── *@
+                        @foreach (var ub in leyendo)
+                        {
+                            <tr class="book-row" data-shelf="leyendo">
+                                <td class="col-cover">
+                                    <div class="book-thumb @Color(ub.BookId)">
+                                        @if (!string.IsNullOrEmpty(ub.Book?.Cover))
+                                        {
+                                            <img src="@ub.Book.Cover" alt="" class="cover-img" />
+                                        }
+                                        <div class="thumb-prog">
+                                            <div class="thumb-prog-fill"
+                                                 style="width:@(ub.Progress)%"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="col-title">
+                                    <div class="book-row-title">@ub.Book?.BookName</div>
+                                    <div class="book-row-sub">@(ub.Progress)% completado</div>
+                                </td>
+                                <td class="col-author">
+                                    @(ub.Book?.Author?.AuthorName ?? "—")
+                                </td>
+                                <td class="col-rating">
+                                    <div style="display:flex;align-items:center;gap:0.5rem;">
+                                        <div style="flex:1;height:6px;border-radius:4px;
+                                            background:rgba(100,160,210,0.2);">
+                                            <div style="height:100%;border-radius:4px;
+                                                background:#4a9fd4;
+                                                width:@(ub.Progress)%;">
+                                            </div>
+                                        </div>
+                                        <span style="font-size:0.8rem;font-weight:700;
+                                            color:#2a6090;">
+                                            @(ub.Progress)%
+                                        </span>
+                                    </div>
+                                </td>
+                                <td class="col-actions">
+                                    <a asp-controller="UserBooks" asp-action="Edit"
+                                       asp-route-id="@ub.UserBookId"
+                                       class="btn-pin btn-pin-shelf"
+                                       style="text-decoration:none;font-size:0.8rem;">
+                                        Actualizar
+                                    </a>
+                                    <a asp-controller="UserBooks" asp-action="Delete"
+                                       asp-route-id="@ub.UserBookId"
+                                       class="btn-pin btn-pin-remove"
+                                       style="text-decoration:none;font-size:0.8rem;">
+                                        Quitar
+                                    </a>
+                                </td>
+                            </tr>
+                        }
 
+                        @* ── LEÍDOS ── *@
+                        @foreach (var ub in leidos)
+                        {
+                            <tr class="book-row" data-shelf="leidos" style="display:none">
+                                <td class="col-cover">
+                                    <div class="book-thumb @Color(ub.BookId)">
+                                        @if (!string.IsNullOrEmpty(ub.Book?.Cover))
+                                        {
+                                            <img src="@ub.Book.Cover" alt="" class="cover-img" />
+                                        }
+                                    </div>
+                                </td>
+                                <td class="col-title">
+                                    <div class="book-row-title">@ub.Book?.BookName</div>
+                                    <div class="book-row-sub">
+                                        @(ub.FinishDate.HasValue
+                                            ? ub.FinishDate.Value.ToString("MMM yyyy")
+                                            : "Fecha no registrada")
+                                    </div>
+                                </td>
+                                <td class="col-author">
+                                    @(ub.Book?.Author?.AuthorName ?? "—")
+                                </td>
+                                <td class="col-rating">
+                                    <span class="stars">★★★★★</span>
+                                </td>
+                                <td class="col-actions">
+                                    <a asp-controller="UserBooks" asp-action="Edit"
+                                       asp-route-id="@ub.UserBookId"
+                                       class="btn-pin btn-pin-review"
+                                       style="text-decoration:none;font-size:0.8rem;">
+                                        Editar
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+
+                        @* ── POR LEER ── *@
+                        @foreach (var ub in porLeer)
+                        {
+                            <tr class="book-row" data-shelf="porleer" style="display:none">
+                                <td class="col-cover">
+                                    <div class="book-thumb @Color(ub.BookId)">
+                                        @if (!string.IsNullOrEmpty(ub.Book?.Cover))
+                                        {
+                                            <img src="@ub.Book.Cover" alt="" class="cover-img" />
+                                        }
+                                    </div>
+                                </td>
+                                <td class="col-title">
+                                    <div class="book-row-title">@ub.Book?.BookName</div>
+                                    <div class="book-row-sub">Pendiente</div>
+                                </td>
+                                <td class="col-author">
+                                    @(ub.Book?.Author?.AuthorName ?? "—")
+                                </td>
+                                <td class="col-rating">
+                                    <span class="no-rating">Sin calificar</span>
+                                </td>
+                                <td class="col-actions">
+                                    <a asp-controller="UserBooks" asp-action="Edit"
+                                       asp-route-id="@ub.UserBookId"
+                                       class="btn-pin btn-pin-shelf"
+                                       style="text-decoration:none;font-size:0.8rem;">
+                                        Empezar
+                                    </a>
+                                    <a asp-controller="UserBooks" asp-action="Delete"
+                                       asp-route-id="@ub.UserBookId"
+                                       class="btn-pin btn-pin-remove"
+                                       style="text-decoration:none;font-size:0.8rem;">
+                                        Quitar
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+        }
     </div>
 </div>
 
 @section Scripts {
     <script>
         const shelfMeta = {
-            leyendo:   { title: 'Leyendo ahora', count: ' libros'  },
-            leidos:    { title: 'Leidos',         count: ' libros' },
-            porleer:   { title: 'Por leer',       count: ' libros'  },
-            favoritos: { title: 'Favoritos',      count: ' libros'  }
+            leyendo: { title: 'Leyendo ahora', count: @leyendo.Count },
+            leidos:  { title: 'Leídos',        count: @leidos.Count  },
+            porleer: { title: 'Por leer',       count: @porLeer.Count },
         };
 
         function switchShelf(item, shelfId) {
-            document.querySelectorAll('.shelf-nav-item').forEach(i => i.classList.remove('active'));
+            document.querySelectorAll('.shelf-nav-item')
+                    .forEach(i => i.classList.remove('active'));
             item.classList.add('active');
-            document.getElementById('shelfTitle').textContent = shelfMeta[shelfId].title;
-            document.getElementById('shelfCount').textContent = shelfMeta[shelfId].count;
-            document.querySelectorAll('.book-row').forEach(row => {
-                row.style.display = row.dataset.shelf === shelfId ? '' : 'none';
-            });
-        }
 
-        function sortBooks(value) {
-            const tbody = document.getElementById('booksBody');
-            const visible = Array.from(tbody.querySelectorAll('.book-row')).filter(r => r.style.display !== 'none');
-            visible.sort((a, b) => {
-                const keyA = a.querySelector(value === 'autor' ? '.col-author' : '.book-row-title').textContent;
-                const keyB = b.querySelector(value === 'autor' ? '.col-author' : '.book-row-title').textContent;
-                return keyA.localeCompare(keyB);
+            const meta = shelfMeta[shelfId];
+            document.getElementById('shelfTitle').textContent = meta.title;
+            document.getElementById('shelfCount').textContent =
+                meta.count + ' libro(s)';
+
+            document.querySelectorAll('.book-row').forEach(row => {
+                row.style.display =
+                    row.dataset.shelf === shelfId ? '' : 'none';
             });
-            visible.forEach(r => tbody.appendChild(r));
         }
     </script>
 }
