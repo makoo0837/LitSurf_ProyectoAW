@@ -111,7 +111,7 @@
         <div class="feed-col-right">
 
             <!-- Actividad reciente -->
-            <div class="feed-panel">
+            <div>
                 <div class="section-head" style="margin-top:0;">
                     <h2>Actividad reciente</h2>
                     <div class="section-line"></div>
@@ -119,39 +119,38 @@
 
                 @if (!actividadReciente.Any())
                 {
-                    <div style="text-align:center;padding:1.5rem;color:rgba(255,255,255,0.55);font-size:0.95rem;font-weight:600;">
+                    <div style="text-align:center;padding:1.5rem;color:#5a8ab0;font-size:0.95rem;font-weight:600;">
                         Aún no hay actividad en la comunidad.
                     </div>
                 }
                 else
                 {
-                    <div class="activity-list" style="display:flex;flex-direction:column;gap:10px;">
+                    <div style="display:flex;flex-direction:column;gap:10px;">
                         @foreach (var act in actividadReciente)
                         {
-                            <div class="idx-act-item">
-                                <div class="@Color(act.UserId)"
-                                     style="width:40px;height:40px;border-radius:12px;flex-shrink:0;
-                                            display:flex;align-items:center;justify-content:center;
-                                            font-weight:800;color:#fff;font-size:0.9rem;">
+                            <div class="af-item">
+                                <div class="af-avatar @Color(act.UserId)">
                                     @(act.User?.Username?[0].ToString().ToUpper() ?? "?")
                                 </div>
-                                <div style="flex:1;min-width:0;">
-                                    <div class="idx-act-text">
-                                        <span style="font-weight:800;">@act.User?.Username</span>
+                                <div class="af-content">
+                                    <div class="af-text">
+                                        <span class="af-name">@act.User?.Username</span>
                                         @AccionTexto(act.ActionType)
-                                        <span style="font-weight:800;color:#90d0f8;">@act.Book?.BookName</span>
+                                        <span class="af-book">@act.Book?.BookName</span>
                                     </div>
-                                    <div class="idx-act-time">@TiempoRelativo(act.ActionDate)</div>
+                                    <div class="af-meta">
+                                        <span class="af-time">@TiempoRelativo(act.ActionDate)</span>
+                                    </div>
                                 </div>
                                 @if (!string.IsNullOrEmpty(act.Book?.Cover))
                                 {
-                                    <img src="@act.Book.Cover" alt=""
-                                         style="width:34px;height:48px;object-fit:cover;border-radius:6px;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.22);" />
+                                    <div class="af-thumb">
+                                        <img src="@act.Book.Cover" alt="@act.Book.BookName" class="cover-img" />
+                                    </div>
                                 }
                                 else
                                 {
-                                    <div class="@Color(act.BookId)"
-                                         style="width:34px;height:48px;border-radius:6px;flex-shrink:0;"></div>
+                                    <div class="af-thumb @Color(act.BookId)"></div>
                                 }
                             </div>
                         }
