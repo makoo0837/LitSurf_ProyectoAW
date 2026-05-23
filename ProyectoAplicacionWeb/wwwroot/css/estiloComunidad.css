@@ -88,26 +88,29 @@
                 FEED
    ============================ */
 .com-feed {
-    background: rgba(255,255,255,0.20);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255,255,255,0.60);
-    border-radius: 20px;
-    padding: 8px 20px;
-    box-shadow: 0 6px 28px rgba(33,74,214,0.10), inset 0 1px 0 rgba(255,255,255,0.88);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
 .af-item {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
-    padding: 18px 0;
-    border-bottom: 1px solid rgba(255,255,255,0.25);
+    gap: 14px;
+    padding: 18px 20px;
+    background: rgba(255,255,255,0.26);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.62);
+    border-radius: 18px;
+    box-shadow: 0 4px 18px rgba(33,74,214,0.08), inset 0 1px 0 rgba(255,255,255,0.88);
     animation: pin-fadeup 0.4s ease both;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 
-    .af-item:last-child {
-        border-bottom: none;
+    .af-item:hover {
+        box-shadow: 0 8px 26px rgba(33,74,214,0.14), inset 0 1px 0 rgba(255,255,255,0.95);
+        transform: translateY(-2px);
     }
 
     .af-item:nth-child(1) {
@@ -143,9 +146,9 @@
     }
 
 .af-avatar {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
     flex-shrink: 0;
     border: 2px solid rgba(255,255,255,0.68);
     box-shadow: 0 2px 8px rgba(33,74,214,0.14);
@@ -157,10 +160,10 @@
 }
 
 .af-text {
-    font-size: 0.88rem;
+    font-size: 1rem;
     font-weight: 600;
-    color: rgba(22,44,149,0.88);
-    line-height: 1.45;
+    color: rgba(22,44,149,0.92);
+    line-height: 1.5;
     margin-bottom: 6px;
 }
 
@@ -183,16 +186,16 @@
 }
 
 .af-review-preview {
-    font-size: 0.81rem;
+    font-size: 0.9rem;
     font-weight: 600;
-    color: rgba(81,129,148,0.92);
+    color: rgba(81,129,148,0.95);
     font-style: italic;
     background: rgba(255,255,255,0.30);
     border-left: 3px solid rgba(117,229,218,0.68);
     border-radius: 0 8px 8px 0;
-    padding: 8px 12px;
+    padding: 10px 14px;
     margin-bottom: 8px;
-    line-height: 1.55;
+    line-height: 1.6;
 }
 
 .af-meta {
@@ -203,9 +206,9 @@
 }
 
 .af-time {
-    font-size: 0.74rem;
+    font-size: 0.8rem;
     font-weight: 700;
-    color: rgba(81,129,148,0.62);
+    color: rgba(81,129,148,0.72);
     margin-right: 4px;
 }
 .af-thumb {
