@@ -40,6 +40,7 @@ namespace ProyectoAplicacionWeb.Controllers
                 .ToListAsync();
 
             List<UserBook> misLibros = new();
+            HashSet<int> enLibrero = new();
             if (int.TryParse(HttpContext.Session.GetString("UserId"), out int uid))
             {
                 misLibros = await _context.UserBooks
@@ -48,11 +49,18 @@ namespace ProyectoAplicacionWeb.Controllers
                     .OrderByDescending(u => u.LastUpdated)
                     .Take(4)
                     .ToListAsync();
+
+                enLibrero = (await _context.UserBooks
+                    .Where(u => u.UserId == uid)
+                    .Select(u => u.BookId)
+                    .ToListAsync())
+                    .ToHashSet();
             }
 
             ViewBag.LibrosRecientes = libros;
             ViewBag.ActividadReciente = actividad;
             ViewBag.MisLibros = misLibros;
+            ViewBag.EnLibrero = enLibrero;
             return View();
         }
 
@@ -135,7 +143,21 @@ namespace ProyectoAplicacionWeb.Controllers
                     .ToListAsync();
             }
 
+            HashSet<int> enLibreroRec = new();
+            if (uid > 0)
+            {
+                enLibreroRec = (await _context.UserBooks
+                    .Where(u => u.UserId == uid)
+                    .Select(u => u.BookId)
+                    .ToListAsync())
+                    .ToHashSet();
+            }
+
+            var generos = await _context.Genres.OrderBy(g => g.GenreName).ToListAsync();
+
             ViewBag.Recomendados = recomendados;
+            ViewBag.EnLibrero = enLibreroRec;
+            ViewBag.Generos = generos;
             return View();
         }
 
@@ -198,7 +220,7 @@ namespace ProyectoAplicacionWeb.Controllers
                 {
                     UserId = uid,
                     BookId = bookId,
-                    Status = "Por Leer", // Estado inicial
+                    Status = "PorLeer", // Estado inicial
                     Progress = 0,
                     StartDate = DateTime.Now,
                     LastUpdated = DateTime.Now
@@ -211,7 +233,7 @@ namespace ProyectoAplicacionWeb.Controllers
                 {
                     UserId = uid,
                     BookId = bookId,
-                    ActionType = "Agregó",
+                    ActionType = "agrego",
                     ActionDate = DateTime.Now,
               
                 };
@@ -225,6 +247,96 @@ namespace ProyectoAplicacionWeb.Controllers
             // Regresamos a Explorar para que siga navegando
             return RedirectToAction("Explorar");
         }
+        // ── UpdateBook GET ─────────────────────────────────
+        [RequireLogin]
+        public async Task<IActionResult> UpdateBook(int id)
+        {
+            if (!int.TryParse(HttpContext.Session.GetString("UserId"), out int uid))
+                return RedirectToAction("Login", "Account");
+
+            var userBook = await _context.UserBooks
+                .Include(u => u.Book).ThenInclude(b => b.Author)
+                .FirstOrDefaultAsync(u => u.UserBookId == id && u.UserId == uid);
+
+            if (userBook == null) return NotFound();
+
+            return View(userBook);
+        }
+
+        // ── UpdateBook POST ────────────────────────────────
+        [HttpPost]
+        [RequireLogin]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateBook(int id, string status, int progress)
+        {
+            if (!int.TryParse(HttpContext.Session.GetString("UserId"), out int uid))
+                return RedirectToAction("Login", "Account");
+
+            var userBook = await _context.UserBooks
+                .FirstOrDefaultAsync(u => u.UserBookId == id && u.UserId == uid);
+
+            if (userBook == null) return NotFound();
+
+            var prevStatus = userBook.Status;
+            userBook.Status = status;
+            userBook.Progress = progress;
+            userBook.LastUpdated = DateTime.Now;
+
+            if (status == "Leido")
+            {
+                userBook.Progress = 100;
+                if (userBook.FinishDate == null) userBook.FinishDate = DateTime.Now;
+            }
+
+            await _context.SaveChangesAsync();
+
+            if (prevStatus != status)
+            {
+                string? actionType = status switch
+                {
+                    "Leyendo" => "empezo",
+                    "Leido"   => "termino",
+                    _ => null
+                };
+
+                if (actionType != null)
+                {
+                    _context.Activities.Add(new Activity
+                    {
+                        UserId     = uid,
+                        BookId     = userBook.BookId,
+                        ActionType = actionType,
+                        ActionDate = DateTime.Now,
+                    });
+                    await _context.SaveChangesAsync();
+                }
+            }
+
+            TempData["Success"] = "Libro actualizado.";
+            return RedirectToAction("MisLibros");
+        }
+
+        // ── RemoveBook POST ────────────────────────────────
+        [HttpPost]
+        [RequireLogin]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveBook(int id)
+        {
+            if (!int.TryParse(HttpContext.Session.GetString("UserId"), out int uid))
+                return RedirectToAction("Login", "Account");
+
+            var userBook = await _context.UserBooks
+                .FirstOrDefaultAsync(u => u.UserBookId == id && u.UserId == uid);
+
+            if (userBook != null)
+            {
+                _context.UserBooks.Remove(userBook);
+                await _context.SaveChangesAsync();
+            }
+
+            return RedirectToAction("MisLibros");
+        }
+
         public IActionResult Privacy() => View();
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

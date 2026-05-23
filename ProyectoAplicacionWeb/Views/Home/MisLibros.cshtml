@@ -130,18 +130,22 @@
                                     </div>
                                 </td>
                                 <td class="col-actions">
-                                    <a asp-controller="UserBooks" asp-action="Edit"
+                                    <a asp-controller="Home" asp-action="UpdateBook"
                                        asp-route-id="@ub.UserBookId"
                                        class="btn-pin btn-pin-shelf"
                                        style="text-decoration:none;font-size:0.8rem;">
                                         Actualizar
                                     </a>
-                                    <a asp-controller="UserBooks" asp-action="Delete"
-                                       asp-route-id="@ub.UserBookId"
-                                       class="btn-pin btn-pin-remove"
-                                       style="text-decoration:none;font-size:0.8rem;">
-                                        Quitar
-                                    </a>
+                                    <form asp-controller="Home" asp-action="RemoveBook"
+                                          asp-route-id="@ub.UserBookId" method="post"
+                                          style="display:inline;"
+                                          onsubmit="return confirm('¿Quitar este libro de tu lista?')">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn-pin btn-pin-remove"
+                                                style="border:none;font-size:0.8rem;">
+                                            Quitar
+                                        </button>
+                                    </form>
                                 </td>
                             </tr>
                         }
@@ -173,7 +177,7 @@
                                     <span class="stars">★★★★★</span>
                                 </td>
                                 <td class="col-actions">
-                                    <a asp-controller="UserBooks" asp-action="Edit"
+                                    <a asp-controller="Home" asp-action="UpdateBook"
                                        asp-route-id="@ub.UserBookId"
                                        class="btn-pin btn-pin-review"
                                        style="text-decoration:none;font-size:0.8rem;">
@@ -206,18 +210,22 @@
                                     <span class="no-rating">Sin calificar</span>
                                 </td>
                                 <td class="col-actions">
-                                    <a asp-controller="UserBooks" asp-action="Edit"
+                                    <a asp-controller="Home" asp-action="UpdateBook"
                                        asp-route-id="@ub.UserBookId"
                                        class="btn-pin btn-pin-shelf"
                                        style="text-decoration:none;font-size:0.8rem;">
                                         Empezar
                                     </a>
-                                    <a asp-controller="UserBooks" asp-action="Delete"
-                                       asp-route-id="@ub.UserBookId"
-                                       class="btn-pin btn-pin-remove"
-                                       style="text-decoration:none;font-size:0.8rem;">
-                                        Quitar
-                                    </a>
+                                    <form asp-controller="Home" asp-action="RemoveBook"
+                                          asp-route-id="@ub.UserBookId" method="post"
+                                          style="display:inline;"
+                                          onsubmit="return confirm('¿Quitar este libro de tu lista?')">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn-pin btn-pin-remove"
+                                                style="border:none;font-size:0.8rem;">
+                                            Quitar
+                                        </button>
+                                    </form>
                                 </td>
                             </tr>
                         }
