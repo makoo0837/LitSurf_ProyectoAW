@@ -1,0 +1,217 @@
+/* ── Profile page ── */
+
+.prof-wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* ── Hero ── */
+.prof-hero {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    background: rgba(255,255,255,0.55);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.75);
+    border-radius: 20px;
+    padding: 32px 36px;
+    box-shadow: 0 6px 28px rgba(80,130,180,0.18);
+}
+
+.prof-avatar {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    letter-spacing: 1px;
+}
+
+/* Avatar colour variants (reuse site-wide cv-* classes) */
+.cv-2 { background: linear-gradient(135deg, #5b8fcf, #3a6baa); }
+.cv-3 { background: linear-gradient(135deg, #58b47c, #2e8a56); }
+.cv-4 { background: linear-gradient(135deg, #c47ec0, #8e45aa); }
+.cv-5 { background: linear-gradient(135deg, #e08c45, #c05e20); }
+
+.prof-hero-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.prof-name {
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #1e3a5a;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.prof-username {
+    font-size: 1rem;
+    color: #4a7aaa;
+    font-weight: 600;
+}
+
+.prof-since {
+    font-size: 0.82rem;
+    color: #7a98b8;
+    margin-top: 2px;
+}
+
+/* ── Stats ── */
+.prof-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+}
+
+.prof-stat {
+    background: rgba(255,255,255,0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.75);
+    border-radius: 14px;
+    padding: 16px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    box-shadow: 0 4px 14px rgba(80,130,180,0.12);
+    min-width: 100px;
+    flex: 1;
+}
+
+.prof-stat-num {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #2060a8;
+    line-height: 1;
+}
+
+.prof-stat-label {
+    font-size: 0.75rem;
+    color: #5a7a9a;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: center;
+}
+
+/* ── Two-column grid ── */
+.prof-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+@media (max-width: 640px) {
+    .prof-grid { grid-template-columns: 1fr; }
+    .prof-hero  { flex-direction: column; text-align: center; }
+    .prof-stat  { min-width: 80px; padding: 12px 16px; }
+}
+
+/* ── Card ── */
+.prof-card {
+    background: rgba(255,255,255,0.55);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.75);
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: 0 6px 24px rgba(80,130,180,0.15);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.prof-card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+}
+
+.prof-card-icon {
+    font-size: 1.3rem;
+    line-height: 1;
+}
+
+.prof-card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1e3a5a;
+    margin: 0;
+}
+
+/* ── Form fields ── */
+.prof-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.prof-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #3a5a7a;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.prof-optional {
+    font-weight: 400;
+    color: #8aa8c4;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.prof-input {
+    background: rgba(255,255,255,0.72);
+    border: 1.5px solid rgba(100,160,220,0.35);
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 0.92rem;
+    color: #1e3a5a;
+    font-family: inherit;
+    transition: border-color 0.18s, box-shadow 0.18s;
+    outline: none;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.prof-input:focus {
+    border-color: rgba(60,130,210,0.65);
+    box-shadow: 0 0 0 3px rgba(60,130,210,0.12);
+    background: rgba(255,255,255,0.9);
+}
+
+.prof-hint {
+    font-size: 0.75rem;
+    color: #8aa8c4;
+    margin-top: 1px;
+}
+
+.prof-match-hint {
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-top: 2px;
+    min-height: 1.1em;
+}
+
+/* ── Submit button ── */
+.prof-submit {
+    align-self: flex-start;
+    margin-top: 4px;
+}
