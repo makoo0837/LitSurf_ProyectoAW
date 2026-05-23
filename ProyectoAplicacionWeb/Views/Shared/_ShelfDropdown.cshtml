@@ -1,6 +1,6 @@
 @{
     int bookId  = (int)(ViewData["bookId"] ?? 0);
-    var shelves = ViewData["shelves"] as List<ProyectoAplicacionWeb.Models.LitSurf.Shelf> ?? new();
+    var shelves = ViewData["dropShelves"] as List<ProyectoAplicacionWeb.Models.LitSurf.Shelf> ?? new();
     string dropId = "sdd-" + bookId;
 }
 

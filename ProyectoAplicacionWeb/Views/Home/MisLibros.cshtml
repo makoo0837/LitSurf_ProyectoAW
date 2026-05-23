@@ -157,7 +157,7 @@
                                        style="text-decoration:none;font-size:0.78rem;">★ Reseñar</a>
                                     @if (shelves.Any())
                                     {
-                                        @await Html.PartialAsync("_ShelfDropdown", new ViewDataDictionary(ViewData) { { "bookId", ub.BookId }, { "shelves", shelves } })
+                                        @await Html.PartialAsync("_ShelfDropdown", new ViewDataDictionary(ViewData) { { "bookId", ub.BookId }, { "dropShelves", shelves } })
                                     }
                                     <form asp-controller="Home" asp-action="RemoveBook"
                                           asp-route-id="@ub.UserBookId" method="post" style="display:inline;"
@@ -213,7 +213,7 @@
                                        style="text-decoration:none;font-size:0.78rem;">Editar</a>
                                     @if (shelves.Any())
                                     {
-                                        @await Html.PartialAsync("_ShelfDropdown", new ViewDataDictionary(ViewData) { { "bookId", ub.BookId }, { "shelves", shelves } })
+                                        @await Html.PartialAsync("_ShelfDropdown", new ViewDataDictionary(ViewData) { { "bookId", ub.BookId }, { "dropShelves", shelves } })
                                     }
                                 </td>
                             </tr>
@@ -250,7 +250,7 @@
                                        style="text-decoration:none;font-size:0.78rem;">★ Reseñar</a>
                                     @if (shelves.Any())
                                     {
-                                        @await Html.PartialAsync("_ShelfDropdown", new ViewDataDictionary(ViewData) { { "bookId", ub.BookId }, { "shelves", shelves } })
+                                        @await Html.PartialAsync("_ShelfDropdown", new ViewDataDictionary(ViewData) { { "bookId", ub.BookId }, { "dropShelves", shelves } })
                                     }
                                     <form asp-controller="Home" asp-action="RemoveBook"
                                           asp-route-id="@ub.UserBookId" method="post" style="display:inline;"
