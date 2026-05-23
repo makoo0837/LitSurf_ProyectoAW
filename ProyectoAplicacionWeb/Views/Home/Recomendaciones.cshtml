@@ -93,6 +93,14 @@
                         </div>
                         <div class="rcp-title">@libro.BookName</div>
                         <div class="rcp-author">@(libro.Author?.AuthorName ?? "Autor desconocido")</div>
+                        <div style="margin-top:10px;">
+                            <a asp-controller="Home" asp-action="BookReviews"
+                               asp-route-id="@libro.BookId"
+                               class="btn-pin btn-pin-review"
+                               style="text-decoration:none;font-size:0.76rem;padding:5px 14px;">
+                                ★ Ver reseñas
+                            </a>
+                        </div>
                     </div>
                 </div>
             }

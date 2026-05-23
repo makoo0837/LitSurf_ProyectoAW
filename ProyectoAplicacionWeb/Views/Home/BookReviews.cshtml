@@ -1,0 +1,116 @@
+@{
+    ViewData["Title"] = "Reseñas";
+    <link rel="stylesheet" href="~/css/estiloResenas.css" asp-append-version="true" />
+
+    var book      = ViewBag.Book     as ProyectoAplicacionWeb.Models.LitSurf.Book;
+    var reviews   = ViewBag.Reviews  as List<ProyectoAplicacionWeb.Models.LitSurf.Review> ?? new();
+    bool yaReseno = ViewBag.YaReseno == true;
+    double avg    = (double)(ViewBag.AvgRating ?? 0.0);
+    var isLoggedIn = Context.Session.GetString("UserId") != null;
+
+    string[] colores = { "cv-1", "cv-2", "cv-3", "cv-4", "cv-5", "cv-6", "cv-7" };
+    string Color(int id) => colores[id % colores.Length];
+
+    string Stars(int r) => new string('★', r) + new string('☆', 5 - r);
+    string StarsAvg(double r)
+    {
+        int full = (int)Math.Round(r);
+        return new string('★', full) + new string('☆', 5 - full);
+    }
+}
+
+<div class="rev-page-wrap">
+
+    <!-- ══ CABECERA DEL LIBRO ══ -->
+    <div class="rev-book-hero">
+        <div class="rev-hero-cover @Color(book?.BookId ?? 0)">
+            @if (!string.IsNullOrEmpty(book?.Cover))
+            {
+                <img src="@book.Cover" alt="@book.BookName" class="cover-img" />
+            }
+        </div>
+        <div class="rev-hero-info">
+            <span class="rev-genre-tag">@(book?.Genre?.GenreName ?? "Sin género")</span>
+            <h1 class="rev-book-title">@book?.BookName</h1>
+            <div class="rev-book-author">@(book?.Author?.AuthorName ?? "Autor desconocido")</div>
+
+            <div class="rev-avg-row">
+                @if (reviews.Any())
+                {
+                    <span class="rev-avg-stars">@StarsAvg(avg)</span>
+                    <span class="rev-avg-num">@avg.ToString("F1")</span>
+                    <span class="rev-avg-count">(@reviews.Count reseña@(reviews.Count == 1 ? "" : "s"))</span>
+                }
+                else
+                {
+                    <span class="rev-avg-empty">Sin reseñas aún</span>
+                }
+            </div>
+
+            <div class="rev-hero-actions">
+                @if (isLoggedIn)
+                {
+                    <a asp-controller="Home" asp-action="WriteReview"
+                       asp-route-bookId="@book?.BookId"
+                       class="btn-pin btn-pin-review"
+                       style="text-decoration:none;padding:8px 22px;font-size:0.88rem;">
+                        @(yaReseno ? "Editar mi reseña" : "Escribir reseña")
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login"
+                       class="btn-pin btn-pin-shelf"
+                       style="text-decoration:none;padding:8px 22px;font-size:0.88rem;">
+                        Inicia sesión para reseñar
+                    </a>
+                }
+                <a asp-controller="Home" asp-action="BookReviews"
+                   asp-route-id="@book?.BookId"
+                   style="display:none;"></a>
+                <a href="javascript:history.back()"
+                   class="btn-pin btn-pin-back"
+                   style="text-decoration:none;padding:8px 18px;font-size:0.88rem;">
+                    ← Volver
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ LISTA DE RESEÑAS ══ -->
+    @if (!reviews.Any())
+    {
+        <div class="rev-empty">
+            <div style="font-size:3rem;margin-bottom:0.5rem;">✍️</div>
+            <p>Sé el primero en reseñar este libro.</p>
+        </div>
+    }
+    else
+    {
+        <div class="rev-list">
+            @foreach (var rv in reviews)
+            {
+                <div class="rev-card">
+                    <div class="rev-card-header">
+                        <div class="rev-avatar @Color(rv.UserId)">
+                            @(rv.User?.Username?[0].ToString().ToUpper() ?? "?")
+                        </div>
+                        <div class="rev-meta">
+                            <span class="rev-username">@rv.User?.Username</span>
+                            <span class="rev-date">@rv.ReviewDate.ToString("dd MMM yyyy")</span>
+                        </div>
+                        <div class="rev-stars">@Stars(rv.Rating)</div>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(rv.ReviewTitle))
+                    {
+                        <div class="rev-card-title">@rv.ReviewTitle</div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(rv.Comment))
+                    {
+                        <div class="rev-card-comment">@rv.Comment</div>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

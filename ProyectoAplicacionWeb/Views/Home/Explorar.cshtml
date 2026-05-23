@@ -81,6 +81,14 @@
                             <div class="ebc-title">@libro.BookName</div>
                             <div class="ebc-author">@(libro.Author?.AuthorName ?? "Autor desconocido")</div>
                             <span class="ebc-tag">@(libro.Genre?.GenreName ?? "Sin género")</span>
+                            <div style="margin-top:8px;">
+                                <a asp-controller="Home" asp-action="BookReviews"
+                                   asp-route-id="@libro.BookId"
+                                   class="btn-pin btn-pin-review"
+                                   style="text-decoration:none;font-size:0.74rem;padding:4px 12px;">
+                                    ★ Ver reseñas
+                                </a>
+                            </div>
                         </div>
                     </div>
                     rank++;

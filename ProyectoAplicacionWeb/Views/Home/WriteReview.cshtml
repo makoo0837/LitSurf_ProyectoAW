@@ -1,0 +1,127 @@
+@{
+    ViewData["Title"] = "Escribir reseña";
+    <link rel="stylesheet" href="~/css/estiloResenas.css" asp-append-version="true" />
+
+    var book     = ViewBag.Book            as ProyectoAplicacionWeb.Models.LitSurf.Book;
+    var existing = ViewBag.ExistingReview  as ProyectoAplicacionWeb.Models.LitSurf.Review;
+    bool editing = existing != null;
+
+    string[] colores = { "cv-1", "cv-2", "cv-3", "cv-4", "cv-5", "cv-6", "cv-7" };
+    string Color(int id) => colores[id % colores.Length];
+}
+
+<div class="rev-form-wrap">
+    <div class="rev-form-card">
+
+        <!-- Cabecera del libro -->
+        <div class="rev-form-book">
+            <div class="rev-form-cover @Color(book?.BookId ?? 0)">
+                @if (!string.IsNullOrEmpty(book?.Cover))
+                {
+                    <img src="@book.Cover" alt="@book.BookName" class="cover-img" />
+                }
+            </div>
+            <div>
+                <div class="rev-form-booktitle">@book?.BookName</div>
+                <div class="rev-form-bookauthor">@(book?.Author?.AuthorName ?? "Autor desconocido")</div>
+            </div>
+        </div>
+
+        <h2 class="rev-form-heading">@(editing ? "Editar reseña" : "Escribir reseña")</h2>
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger" role="alert">@TempData["Error"]</div>
+        }
+
+        <form asp-controller="Home" asp-action="WriteReview" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="bookId" value="@book?.BookId" />
+
+            <!-- Rating de estrellas -->
+            <div class="rev-rating-wrap">
+                <label class="rev-field-label">Calificación *</label>
+                <div class="star-picker" id="starPicker">
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <span class="star-item @(editing && existing!.Rating >= i ? "active" : "")"
+                              data-val="@i">★</span>
+                    }
+                </div>
+                <input type="hidden" name="rating" id="ratingInput"
+                       value="@(editing ? existing!.Rating : 0)" />
+                <span class="rev-rating-hint" id="ratingHint">
+                    @(editing ? $"{existing!.Rating} de 5 estrellas" : "Selecciona una calificación")
+                </span>
+            </div>
+
+            <!-- Título -->
+            <div class="rev-field">
+                <label class="rev-field-label" for="reviewTitle">Título <span class="rev-optional">(opcional)</span></label>
+                <input type="text" id="reviewTitle" name="reviewTitle" maxlength="200"
+                       class="rev-input"
+                       placeholder="Ej. Una obra maestra..."
+                       value="@(editing ? existing!.ReviewTitle ?? "" : "")" />
+            </div>
+
+            <!-- Comentario -->
+            <div class="rev-field">
+                <label class="rev-field-label" for="comment">Comentario <span class="rev-optional">(opcional)</span></label>
+                <textarea id="comment" name="comment" rows="5" class="rev-textarea"
+                          placeholder="Comparte tu opinión sobre este libro...">@(editing ? existing!.Comment ?? "" : "")</textarea>
+            </div>
+
+            <div class="rev-form-actions">
+                <button type="submit" class="btn-pin btn-pin-review"
+                        style="padding:10px 28px;font-size:0.92rem;border:none;"
+                        id="submitBtn">
+                    @(editing ? "Guardar cambios" : "Publicar reseña")
+                </button>
+                <a asp-controller="Home" asp-action="BookReviews"
+                   asp-route-id="@book?.BookId"
+                   class="btn-pin btn-pin-back"
+                   style="text-decoration:none;padding:10px 20px;font-size:0.92rem;">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const stars    = document.querySelectorAll('.star-item');
+        const input    = document.getElementById('ratingInput');
+        const hint     = document.getElementById('ratingHint');
+        const labels   = ['', '1 — Muy malo', '2 — Malo', '3 — Regular', '4 — Bueno', '5 — Excelente'];
+
+        function setRating(val) {
+            input.value = val;
+            hint.textContent = labels[val] + ' de 5 estrellas';
+            stars.forEach(s => {
+                s.classList.toggle('active', parseInt(s.dataset.val) <= val);
+            });
+        }
+
+        stars.forEach(s => {
+            s.addEventListener('mouseenter', () => {
+                const v = parseInt(s.dataset.val);
+                stars.forEach(x => x.classList.toggle('hover', parseInt(x.dataset.val) <= v));
+            });
+            s.addEventListener('mouseleave', () => {
+                stars.forEach(x => x.classList.remove('hover'));
+            });
+            s.addEventListener('click', () => setRating(parseInt(s.dataset.val)));
+        });
+
+        document.getElementById('submitBtn').addEventListener('click', function(e) {
+            if (!input.value || input.value === '0') {
+                e.preventDefault();
+                hint.textContent = '⚠ Por favor selecciona una calificación';
+                hint.style.color = '#e05050';
+                document.getElementById('starPicker').style.outline = '2px solid #e05050';
+                document.getElementById('starPicker').style.borderRadius = '6px';
+            }
+        });
+    </script>
+}

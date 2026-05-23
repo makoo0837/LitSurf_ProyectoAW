@@ -177,9 +177,15 @@
                                     <span class="stars">★★★★★</span>
                                 </td>
                                 <td class="col-actions">
+                                    <a asp-controller="Home" asp-action="WriteReview"
+                                       asp-route-bookId="@ub.BookId"
+                                       class="btn-pin btn-pin-review"
+                                       style="text-decoration:none;font-size:0.8rem;">
+                                        Reseñar
+                                    </a>
                                     <a asp-controller="Home" asp-action="UpdateBook"
                                        asp-route-id="@ub.UserBookId"
-                                       class="btn-pin btn-pin-review"
+                                       class="btn-pin btn-pin-shelf"
                                        style="text-decoration:none;font-size:0.8rem;">
                                         Editar
                                     </a>
