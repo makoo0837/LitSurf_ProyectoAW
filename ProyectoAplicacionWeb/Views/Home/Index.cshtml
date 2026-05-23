@@ -208,15 +208,13 @@
                                         }
                                         else
                                         {
-                                            <form asp-controller="Home" asp-action="QuickAdd" method="post"
-                                                  style="display:contents;">
-                                                @Html.AntiForgeryToken()
-                                                <input type="hidden" name="bookId" value="@libro.BookId" />
-                                                <button type="submit" class="btn-pin btn-pin-shelf"
-                                                        style="border:none;font-size:0.75rem;">
-                                                    + Mi lista
-                                                </button>
-                                            </form>
+                                            <button type="button" class="btn-pin btn-pin-shelf"
+                                                    data-bookid="@libro.BookId"
+                                                    data-bookname="@libro.BookName"
+                                                    onclick="openShelfPicker(this.dataset.bookid, this.dataset.bookname)"
+                                                    style="font-size:0.75rem;">
+                                                + Añadir
+                                            </button>
                                         }
                                     }
                                     else

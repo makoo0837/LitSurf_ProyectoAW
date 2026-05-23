@@ -1,56 +1,109 @@
-﻿@model IEnumerable<ProyectoAplicacionWeb.Models.DTO.BookIndexDto>
+@model IEnumerable<ProyectoAplicacionWeb.Models.DTO.BookIndexDto>
 
 @{
-    ViewData["Title"] = "Resultados de búsqueda";
-    string query = ViewBag.Query ?? "";
+    ViewData["Title"] = "Búsqueda";
+    <link rel="stylesheet" href="~/css/estiloExplorar.css" asp-append-version="true" />
+
+    string query      = ViewBag.Query    ?? "";
+    var enLibrero     = ViewBag.EnLibrero  as HashSet<int> ?? new();
+    bool isLoggedIn   = ViewBag.IsLoggedIn == true;
+
+    string[] colores = { "cv-1", "cv-2", "cv-3", "cv-4", "cv-5", "cv-6", "cv-7" };
+    string Color(int id) => colores[id % colores.Length];
 }
 
-<h2>Resultados para: <em>"@query"</em></h2>
+<div class="exp-wrap">
+    <div class="exp-section">
+        <div class="exp-section-head">
+            <h2 class="exp-section-title">Resultados de búsqueda</h2>
+            <span class="exp-section-sub">
+                @if (string.IsNullOrWhiteSpace(query))
+                {
+                    @:Escribe algo en el buscador
+                }
+                else
+                {
+                    @:@Model.Count() resultado(s) para «@query»
+                }
+            </span>
+        </div>
 
-@if (!Model.Any())
-{
-    <div class="alert alert-info mt-3">
-        No se encontraron libros para <strong>"@query"</strong>.
-    </div>
-}
-else
-{
-    <p class="text-muted">@Model.Count() resultado(s) encontrado(s)</p>
-
-    <div class="row row-cols-1 row-cols-md-3 g-4 mt-2">
-        @foreach (var libro in Model)
+        @if (!Model.Any())
         {
-            <div class="col">
-                <div class="card h-100">
-                    @if (!string.IsNullOrEmpty(libro.Cover))
-                    {
-                        <img src="@libro.Cover"
-                             class="card-img-top"
-                             style="height:200px; object-fit:cover;"
-                             alt="@libro.BookName" />
-                    }
-                    <div class="card-body">
-                        <h5 class="card-title">@libro.BookName</h5>
-                        <p class="card-text">
-                            <strong>Autor:</strong> @libro.AuthorName <br />
-                            <strong>Género:</strong> @libro.GenreName <br />
-                            <strong>Editorial:</strong> @libro.EditorialName
-                        </p>
+            <div style="text-align:center;padding:3rem;color:#5a8ab0;">
+                <div style="font-size:3rem;">🔍</div>
+                <p style="font-weight:700;margin-top:0.5rem;">
+                    No se encontraron libros para <em>«@query»</em>
+                </p>
+            </div>
+        }
+        else
+        {
+            <div class="exp-books-grid">
+                @{int rank = 1;}
+                @foreach (var libro in Model)
+                {
+                    var yaAgregado = enLibrero.Contains(libro.BookId);
+
+                    <div class="exp-book-card"
+                         data-genre="@(libro.GenreName?.ToLower() ?? "")"
+                         data-title="@libro.BookName.ToLower()"
+                         data-author="@(libro.AuthorName?.ToLower() ?? "")">
+
+                        <div class="ebc-rank">@rank</div>
+
+                        <div class="ebc-cover @Color(libro.BookId)">
+                            @if (!string.IsNullOrEmpty(libro.Cover))
+                            {
+                                <img src="@libro.Cover" alt="@libro.BookName" class="cover-img" />
+                            }
+                            <div class="ebc-overlay">
+                                @if (isLoggedIn)
+                                {
+                                    @if (yaAgregado)
+                                    {
+                                        <span class="btn-pin" style="background:rgba(40,180,80,0.85);cursor:default;">
+                                            ✓ En tu lista
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="btn-pin btn-pin-shelf"
+                                                data-bookid="@libro.BookId"
+                                                data-bookname="@libro.BookName"
+                                                onclick="openShelfPicker(this.dataset.bookid, this.dataset.bookname)">
+                                            + Añadir
+                                        </button>
+                                    }
+                                }
+                                else
+                                {
+                                    <a asp-controller="Account" asp-action="Login"
+                                       class="btn-pin btn-pin-shelf"
+                                       style="text-decoration:none;">
+                                        Iniciar sesión
+                                    </a>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="ebc-info">
+                            <div class="ebc-title">@libro.BookName</div>
+                            <div class="ebc-author">@(libro.AuthorName ?? "Autor desconocido")</div>
+                            <span class="ebc-tag">@(libro.GenreName ?? "Sin género")</span>
+                            <div style="margin-top:8px;">
+                                <a asp-controller="Home" asp-action="BookReviews"
+                                   asp-route-id="@libro.BookId"
+                                   class="btn-pin btn-pin-review"
+                                   style="text-decoration:none;font-size:0.74rem;padding:4px 12px;">
+                                    ★ Ver reseñas
+                                </a>
+                            </div>
+                        </div>
                     </div>
-                    <div class="card-footer">
-                        <a asp-controller="Books"
-                               asp-action="Details"
-                               asp-route-id="@libro.BookId"
-                               class="btn btn-sm btn-outline-primary">
-                            Ver detalles
-                        </a>
-                    </div>
-                </div>
+                    rank++;
+                }
             </div>
         }
     </div>
-}
-
-<div class="mt-4">
-    <a asp-controller="Home" asp-action="Index">← Volver al inicio</a>
 </div>
