@@ -44,8 +44,7 @@
                 @if (!isLoggedIn)
                 {
                     <div style="text-align:center;padding:2rem 1rem;color:rgba(255,255,255,0.65);">
-                        <div style="font-size:2.5rem;margin-bottom:0.5rem;">📖</div>
-                        <p style="font-weight:700;font-size:0.9rem;margin-bottom:0.8rem;">
+                        <p style="font-weight:700;font-size:0.95rem;margin-bottom:0.8rem;">
                             Inicia sesión para ver tus libros en curso
                         </p>
                         <a asp-controller="Account" asp-action="Login"
@@ -120,42 +119,39 @@
 
                 @if (!actividadReciente.Any())
                 {
-                    <div style="text-align:center;padding:1rem;color:rgba(255,255,255,0.5);font-size:0.88rem;">
+                    <div style="text-align:center;padding:1.5rem;color:rgba(255,255,255,0.55);font-size:0.95rem;font-weight:600;">
                         Aún no hay actividad en la comunidad.
                     </div>
                 }
                 else
                 {
-                    <div class="activity-list" style="display:flex;flex-direction:column;gap:8px;">
+                    <div class="activity-list" style="display:flex;flex-direction:column;gap:10px;">
                         @foreach (var act in actividadReciente)
                         {
-                            <div style="display:flex;align-items:center;gap:10px;padding:8px 0;
-                                        border-bottom:1px solid rgba(255,255,255,0.1);">
+                            <div class="idx-act-item">
                                 <div class="@Color(act.UserId)"
-                                     style="width:36px;height:36px;border-radius:50%;flex-shrink:0;
+                                     style="width:40px;height:40px;border-radius:12px;flex-shrink:0;
                                             display:flex;align-items:center;justify-content:center;
-                                            font-weight:800;color:#fff;font-size:0.85rem;">
+                                            font-weight:800;color:#fff;font-size:0.9rem;">
                                     @(act.User?.Username?[0].ToString().ToUpper() ?? "?")
                                 </div>
                                 <div style="flex:1;min-width:0;">
-                                    <div style="font-size:0.82rem;color:rgba(255,255,255,0.85);line-height:1.35;">
-                                        <span style="font-weight:700;">@act.User?.Username</span>
+                                    <div class="idx-act-text">
+                                        <span style="font-weight:800;">@act.User?.Username</span>
                                         @AccionTexto(act.ActionType)
-                                        <span style="font-weight:700;color:#7bc8f0;">@act.Book?.BookName</span>
+                                        <span style="font-weight:800;color:#90d0f8;">@act.Book?.BookName</span>
                                     </div>
-                                    <div style="font-size:0.72rem;color:rgba(255,255,255,0.45);margin-top:2px;">
-                                        @TiempoRelativo(act.ActionDate)
-                                    </div>
+                                    <div class="idx-act-time">@TiempoRelativo(act.ActionDate)</div>
                                 </div>
                                 @if (!string.IsNullOrEmpty(act.Book?.Cover))
                                 {
                                     <img src="@act.Book.Cover" alt=""
-                                         style="width:32px;height:44px;object-fit:cover;border-radius:4px;flex-shrink:0;" />
+                                         style="width:34px;height:48px;object-fit:cover;border-radius:6px;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.22);" />
                                 }
                                 else
                                 {
                                     <div class="@Color(act.BookId)"
-                                         style="width:32px;height:44px;border-radius:4px;flex-shrink:0;"></div>
+                                         style="width:34px;height:48px;border-radius:6px;flex-shrink:0;"></div>
                                 }
                             </div>
                         }

@@ -36,14 +36,14 @@
 
                         @* Inicio: visible para todos *@
                         <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Index">Inicio</a>
+                            <a id="btn-inicio" class="nav-link" asp-controller="Home" asp-action="Index">Inicio</a>
                         </li>
 
                         @* Mis Libros: solo usuario regular logueado *@
                         @if (isUser)
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Home" asp-action="MisLibros">Mis Libros</a>
+                                <a id="btn-misLibros" class="nav-link" asp-controller="Home" asp-action="MisLibros">Mis Libros</a>
                             </li>
                         }
 
