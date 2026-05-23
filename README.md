@@ -6,11 +6,12 @@ Aplicación web de seguimiento de lectura desarrollada en **ASP.NET Core 8 MVC**
 
 ## Autor
 
-**Regina Pérez**  
+**R P**  
 Curso: Diseño de Aplicaciones Web  
 Unidad 1 — Frontend
 Unidad 2 - Backend
-
+Unidad 3 -
+Unidad 4 -
 ---
 
 ## Tecnologías utilizadas
