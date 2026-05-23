@@ -48,7 +48,9 @@
             {
                 var yaAgregado = enLibrero.Contains(libro.BookId);
 
-                <div class="rec-card-page" data-genre="@libro.GenreId">
+                <div class="rec-card-page" data-genre="@libro.GenreId"
+                     data-href="@Url.Action("BookReviews","Home",new{id=libro.BookId})"
+                     onclick="window.location=this.dataset.href">
                     <div class="rcp-cover @Color(libro.BookId)">
                         @if (!string.IsNullOrEmpty(libro.Cover))
                         {
@@ -69,7 +71,7 @@
                                     <button type="button" class="btn-pin btn-pin-shelf"
                                             data-bookid="@libro.BookId"
                                             data-bookname="@libro.BookName"
-                                            onclick="openShelfPicker(this.dataset.bookid, this.dataset.bookname)"
+                                            onclick="event.stopPropagation(); openShelfPicker(this.dataset.bookid, this.dataset.bookname)"
                                             style="font-size:0.78rem;">
                                         + Añadir
                                     </button>
@@ -79,6 +81,7 @@
                             {
                                 <a asp-controller="Account" asp-action="Login"
                                    class="btn-pin btn-pin-shelf"
+                                   onclick="event.stopPropagation()"
                                    style="text-decoration:none;font-size:0.78rem;">
                                     Iniciar sesión
                                 </a>
@@ -91,10 +94,15 @@
                         </div>
                         <div class="rcp-title">@libro.BookName</div>
                         <div class="rcp-author">@(libro.Author?.AuthorName ?? "Autor desconocido")</div>
+                        @if (!string.IsNullOrWhiteSpace(libro.Description))
+                        {
+                            <p class="book-desc-snip" style="font-size:0.73rem;">@libro.Description</p>
+                        }
                         <div style="margin-top:10px;">
                             <a asp-controller="Home" asp-action="BookReviews"
                                asp-route-id="@libro.BookId"
                                class="btn-pin btn-pin-review"
+                               onclick="event.stopPropagation()"
                                style="text-decoration:none;font-size:0.76rem;padding:5px 14px;">
                                 ★ Ver reseñas
                             </a>

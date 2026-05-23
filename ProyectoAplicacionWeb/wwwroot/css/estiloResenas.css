@@ -409,3 +409,63 @@
     padding-top: 20px;
     border-top: 1px solid rgba(255,255,255,0.45);
 }
+
+/* ── Datos del libro ── */
+.rev-book-details {
+    background: rgba(255,255,255,0.22);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.62);
+    border-radius: 18px;
+    padding: 24px 28px;
+    box-shadow: 0 4px 20px rgba(33,74,214,0.08), inset 0 1px 0 rgba(255,255,255,0.88);
+    margin-bottom: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.rev-details-section-title {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #4a7aaa;
+    margin-bottom: 8px;
+}
+
+.rev-description {
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: #2a5070;
+    line-height: 1.7;
+    margin: 0;
+    white-space: pre-line;
+}
+
+.rev-details-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+}
+
+.rev-detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 80px;
+}
+
+.rev-detail-label {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: #4a7aaa;
+}
+
+.rev-detail-value {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #1a3a5c;
+}

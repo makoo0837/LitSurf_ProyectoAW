@@ -175,7 +175,9 @@
                     {
                         var yaAgregado = enLibrero.Contains(libro.BookId);
 
-                        <div class="rec-card">
+                        <div class="rec-card"
+                             data-href="@Url.Action("BookReviews","Home",new{id=libro.BookId})"
+                             onclick="window.location=this.dataset.href">
                             <div class="rec-cover @Color(libro.BookId)">
                                 @if (!string.IsNullOrEmpty(libro.Cover))
                                 {
@@ -211,7 +213,7 @@
                                             <button type="button" class="btn-pin btn-pin-shelf"
                                                     data-bookid="@libro.BookId"
                                                     data-bookname="@libro.BookName"
-                                                    onclick="openShelfPicker(this.dataset.bookid, this.dataset.bookname)"
+                                                    onclick="event.stopPropagation(); openShelfPicker(this.dataset.bookid, this.dataset.bookname)"
                                                     style="font-size:0.75rem;">
                                                 + Añadir
                                             </button>
@@ -221,6 +223,7 @@
                                     {
                                         <a asp-controller="Account" asp-action="Login"
                                            class="btn-pin btn-pin-shelf"
+                                           onclick="event.stopPropagation()"
                                            style="text-decoration:none;font-size:0.75rem;">
                                             Iniciar sesión
                                         </a>
@@ -228,6 +231,7 @@
                                     <a asp-controller="Home" asp-action="BookReviews"
                                        asp-route-id="@libro.BookId"
                                        class="btn-pin btn-pin-review"
+                                       onclick="event.stopPropagation()"
                                        style="text-decoration:none;font-size:0.75rem;">
                                         ★ Reseñas
                                     </a>

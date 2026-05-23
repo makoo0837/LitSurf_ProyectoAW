@@ -1315,3 +1315,16 @@ dl.row dd {
 .sp-tile-purple {
     background: linear-gradient(to bottom, #b080e0 0%, #8050c0 50%, #6040a0 100%);
 }
+
+/* ── Book description snippet (used on all card grids) ── */
+.book-desc-snip {
+    font-size: 0.70rem;
+    color: #5a7a9a;
+    font-weight: 500;
+    line-height: 1.45;
+    margin: 4px 0 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
