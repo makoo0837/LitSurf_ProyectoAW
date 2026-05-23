@@ -77,6 +77,75 @@
         </div>
     </div>
 
+    <!-- ══ DATOS DEL LIBRO ══ -->
+    @{
+        bool hasDesc = !string.IsNullOrWhiteSpace(book?.Description);
+        bool hasMeta = book?.Pages != null || book?.PublishingDate != null
+                    || !string.IsNullOrWhiteSpace(book?.Edition)
+                    || book?.Editorial != null
+                    || book?.Language != null
+                    || !string.IsNullOrWhiteSpace(book?.Isbn);
+    }
+    @if (hasDesc || hasMeta)
+    {
+        <div class="rev-book-details">
+            @if (hasDesc)
+            {
+                <div class="rev-details-section">
+                    <div class="rev-details-section-title">Sinopsis</div>
+                    <p class="rev-description">@book!.Description</p>
+                </div>
+            }
+            @if (hasMeta)
+            {
+                <div class="rev-details-grid">
+                    @if (book?.Pages != null)
+                    {
+                        <div class="rev-detail-item">
+                            <span class="rev-detail-label">Páginas</span>
+                            <span class="rev-detail-value">@book.Pages</span>
+                        </div>
+                    }
+                    @if (book?.PublishingDate != null)
+                    {
+                        <div class="rev-detail-item">
+                            <span class="rev-detail-label">Publicado</span>
+                            <span class="rev-detail-value">@book.PublishingDate?.ToString("yyyy")</span>
+                        </div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(book?.Edition))
+                    {
+                        <div class="rev-detail-item">
+                            <span class="rev-detail-label">Edición</span>
+                            <span class="rev-detail-value">@book!.Edition</span>
+                        </div>
+                    }
+                    @if (book?.Editorial != null)
+                    {
+                        <div class="rev-detail-item">
+                            <span class="rev-detail-label">Editorial</span>
+                            <span class="rev-detail-value">@book.Editorial.EditorialName</span>
+                        </div>
+                    }
+                    @if (book?.Language != null)
+                    {
+                        <div class="rev-detail-item">
+                            <span class="rev-detail-label">Idioma</span>
+                            <span class="rev-detail-value">@book.Language.LangName</span>
+                        </div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(book?.Isbn))
+                    {
+                        <div class="rev-detail-item">
+                            <span class="rev-detail-label">ISBN</span>
+                            <span class="rev-detail-value">@book!.Isbn</span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
+
     <!-- ══ LISTA DE RESEÑAS ══ -->
     @if (!reviews.Any())
     {

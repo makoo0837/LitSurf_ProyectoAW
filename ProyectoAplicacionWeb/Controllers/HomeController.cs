@@ -462,6 +462,8 @@ namespace ProyectoAplicacionWeb.Controllers
             var book = await _context.Books
                 .Include(b => b.Author)
                 .Include(b => b.Genre)
+                .Include(b => b.Editorial)
+                .Include(b => b.Language)
                 .FirstOrDefaultAsync(b => b.BookId == id);
 
             if (book == null) return NotFound();

@@ -38,7 +38,10 @@ namespace ProyectoAplicacionWeb.Services
                                     : "Sin idioma",
                     Cover = b.Cover,
                     Isbn = b.Isbn,
-                    Pages = b.Pages
+                    Pages = b.Pages,
+                    Description = b.Description,
+                    PublishingDate = b.PublishingDate,
+                    Edition = b.Edition
                 })
                 .ToListAsync();
         }
