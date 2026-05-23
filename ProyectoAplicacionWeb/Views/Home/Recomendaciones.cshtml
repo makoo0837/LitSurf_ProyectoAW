@@ -1,236 +1,112 @@
-﻿@{
+@{
     ViewData["Title"] = "Recomendaciones";
     <link rel="stylesheet" href="~/css/estiloRecomendaciones.css" asp-append-version="true" />
+
+    var recomendados = ViewBag.Recomendados as List<ProyectoAplicacionWeb.Models.LitSurf.Book>  ?? new();
+    var enLibrero    = ViewBag.EnLibrero    as HashSet<int>                                      ?? new();
+    var generos      = ViewBag.Generos      as List<ProyectoAplicacionWeb.Models.LitSurf.Genre> ?? new();
+    var isLoggedIn   = Context.Session.GetString("UserId") != null;
+
+    string[] colores = { "cv-1", "cv-2", "cv-3", "cv-4", "cv-5", "cv-6", "cv-7" };
+    string Color(int id) => colores[id % colores.Length];
 }
 
 <div class="rec-page-wrap">
     <div class="rec-page-header">
         <div>
             <h1 class="rec-page-title">Recomendaciones</h1>
-            <p class="rec-page-sub">Libros seleccionados para ti segun tus lecturas</p>
+            <p class="rec-page-sub">Libros seleccionados para ti según tus lecturas</p>
         </div>
     </div>
 
     <div class="genre-filters-wrap">
         <div class="genre-filters">
-            <button class="genre-btn active" onclick="filterGenre(this, 'todos')">Todos</button>
-            <button class="genre-btn" onclick="filterGenre(this, 'fantasy')">Fantasia</button>
-            <button class="genre-btn" onclick="filterGenre(this, 'scifi')">Sci-Fi</button>
-            <button class="genre-btn" onclick="filterGenre(this, 'literary')">Literaria</button>
-            <button class="genre-btn" onclick="filterGenre(this, 'historical')">Historica</button>
-            <button class="genre-btn" onclick="filterGenre(this, 'mystery')">Misterio</button>
+            <button class="genre-btn active" onclick="filterGenre(this, 0)">Todos</button>
+            @foreach (var g in generos)
+            {
+                <button class="genre-btn" onclick="filterGenre(this, @g.GenreId)">@g.GenreName</button>
+            }
         </div>
     </div>
 
-    <div class="rec-grid-page" id="recGrid">
+    @if (!recomendados.Any())
+    {
+        <div style="text-align:center;padding:3rem;color:rgba(255,255,255,0.65);">
+            <div style="font-size:3rem;">📚</div>
+            <p style="font-weight:700;margin-top:0.5rem;">No hay recomendaciones disponibles aún.</p>
+            <a asp-controller="Home" asp-action="Explorar"
+               class="btn-pin btn-pin-shelf"
+               style="display:inline-block;margin-top:0.8rem;text-decoration:none;padding:8px 20px;">
+                Explorar catálogo
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="rec-grid-page" id="recGrid">
+            @foreach (var libro in recomendados)
+            {
+                var yaAgregado = enLibrero.Contains(libro.BookId);
 
-        <div class="rec-card-page" data-genre="scifi literary">
-            <div class="rcp-cover cv-1">
-                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="The Dispossessed" class="cover-img" />
-                <div class="rcp-overlay">
-                    <button class="btn-pin btn-pin-shelf">+ Librero</button>
+                <div class="rec-card-page" data-genre="@libro.GenreId">
+                    <div class="rcp-cover @Color(libro.BookId)">
+                        @if (!string.IsNullOrEmpty(libro.Cover))
+                        {
+                            <img src="@libro.Cover" alt="@libro.BookName" class="cover-img" />
+                        }
+                        <div class="rcp-overlay">
+                            @if (isLoggedIn)
+                            {
+                                @if (yaAgregado)
+                                {
+                                    <span class="btn-pin"
+                                          style="background:rgba(40,180,80,0.85);cursor:default;font-size:0.78rem;">
+                                        ✓ En tu lista
+                                    </span>
+                                }
+                                else
+                                {
+                                    <form asp-controller="Home" asp-action="QuickAdd" method="post"
+                                          style="display:inline;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="bookId" value="@libro.BookId" />
+                                        <button type="submit" class="btn-pin btn-pin-shelf"
+                                                style="border:none;font-size:0.78rem;">
+                                            + Mi lista
+                                        </button>
+                                    </form>
+                                }
+                            }
+                            else
+                            {
+                                <a asp-controller="Account" asp-action="Login"
+                                   class="btn-pin btn-pin-shelf"
+                                   style="text-decoration:none;font-size:0.78rem;">
+                                    Iniciar sesión
+                                </a>
+                            }
+                        </div>
+                    </div>
+                    <div class="rcp-body">
+                        <div class="rcp-tags">
+                            <span class="genre-tag">@(libro.Genre?.GenreName ?? "Sin género")</span>
+                        </div>
+                        <div class="rcp-title">@libro.BookName</div>
+                        <div class="rcp-author">@(libro.Author?.AuthorName ?? "Autor desconocido")</div>
+                    </div>
                 </div>
-            </div>
-            <div class="rcp-body">
-                <div class="rcp-tags">
-                    <span class="genre-tag">Sci-Fi</span>
-                    <span class="genre-tag">Literaria</span>
-                </div>
-                <div class="rcp-title">The Dispossessed</div>
-                <div class="rcp-author">Ursula K. Le Guin</div>
-            </div>
+            }
         </div>
 
-        <div class="rec-card-page" data-genre="fantasy">
-            <div class="rcp-cover cv-2">
-                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="The Way of Kings" class="cover-img" />
-                <div class="rcp-overlay">
-                    <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                </div>
-            </div>
-            <div class="rcp-body">
-                <div class="rcp-tags">
-                    <span class="genre-tag">Fantasy</span>
-                </div>
-                <div class="rcp-title">The Way of Kings</div>
-                <div class="rcp-author">Brandon Sanderson</div>
-            </div>
-        </div>
-
-        <div class="rec-card-page" data-genre="literary mystery">
-            <div class="rcp-cover cv-3">
-                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="Piranesi" class="cover-img" />
-                <div class="rcp-overlay">
-                    <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                </div>
-            </div>
-            <div class="rcp-body">
-                <div class="rcp-tags">
-                    <span class="genre-tag">Literaria</span>
-                    <span class="genre-tag">Misterio</span>
-                </div>
-                <div class="rcp-title">Piranesi</div>
-                <div class="rcp-author">Susanna Clarke</div>
-            </div>
-        </div>
-
-        <div class="rec-card-page" data-genre="scifi">
-            <div class="rcp-cover cv-4">
-                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="Klara and the Sun" class="cover-img" />
-                <div class="rcp-overlay">
-                    <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                </div>
-            </div>
-            <div class="rcp-body">
-                <div class="rcp-tags">
-                    <span class="genre-tag">Sci-Fi</span>
-                </div>
-                <div class="rcp-title">Klara and the Sun</div>
-                <div class="rcp-author">Kazuo Ishiguro</div>
-            </div>
-        </div>
-
-        <div class="rec-card-page" data-genre="fantasy scifi">
-            <div class="rcp-cover cv-5">
-                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="A Psalm for the Wild-Built" class="cover-img" />
-                <div class="rcp-overlay">
-                    <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                </div>
-            </div>
-            <div class="rcp-body">
-                <div class="rcp-tags">
-                    <span class="genre-tag">Fantasy</span>
-                    <span class="genre-tag">Sci-Fi</span>
-                </div>
-                <div class="rcp-title">A Psalm for the Wild-Built</div>
-                <div class="rcp-author">Becky Chambers</div>
-            </div>
-        </div>
-
-        <div class="rec-card-page" data-genre="historical literary">
-            <div class="rcp-cover cv-6">
-                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="Pachinko" class="cover-img" />
-                <div class="rcp-overlay">
-                    <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                </div>
-            </div>
-            <div class="rcp-body">
-                <div class="rcp-tags">
-                    <span class="genre-tag">Historica</span>
-                    <span class="genre-tag">Literaria</span>
-                </div>
-                <div class="rcp-title">Pachinko</div>
-                <div class="rcp-author">Min Jin Lee</div>
-            </div>
-        </div>
-
-        <div class="rec-card-page" data-genre="literary">
-            <div class="rcp-cover cv-7">
-                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="James" class="cover-img" />
-                <div class="rcp-overlay">
-                    <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                </div>
-            </div>
-            <div class="rcp-body">
-                <div class="rcp-tags">
-                    <span class="genre-tag">Literaria</span>
-                </div>
-                <div class="rcp-title">James</div>
-                <div class="rcp-author">Percival Everett</div>
-            </div>
-        </div>
-
-        <div class="rec-card-page" data-genre="fantasy">
-            <div class="rcp-cover cv-1">
-                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="Fourth Wing" class="cover-img" />
-                <div class="rcp-overlay">
-                    <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                </div>
-            </div>
-            <div class="rcp-body">
-                <div class="rcp-tags">
-                    <span class="genre-tag">Fantasy</span>
-                </div>
-                <div class="rcp-title">Fourth Wing</div>
-                <div class="rcp-author">Rebecca Yarros</div>
-            </div>
-        </div>
-
-        <div class="rec-card-page" data-genre="mystery literary">
-            <div class="rcp-cover cv-3">
-                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="Tomorrow and Tomorrow" class="cover-img" />
-                <div class="rcp-overlay">
-                    <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                </div>
-            </div>
-            <div class="rcp-body">
-                <div class="rcp-tags">
-                    <span class="genre-tag">Misterio</span>
-                    <span class="genre-tag">Literaria</span>
-                </div>
-                <div class="rcp-title">Tomorrow, and Tomorrow</div>
-                <div class="rcp-author">Gabrielle Zevin</div>
-            </div>
-        </div>
-
-        <div class="rec-card-page" data-genre="historical">
-            <div class="rcp-cover cv-5">
-                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="Never Let Me Go" class="cover-img" />
-                <div class="rcp-overlay">
-                    <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                </div>
-            </div>
-            <div class="rcp-body">
-                <div class="rcp-tags">
-                    <span class="genre-tag">Historica</span>
-                </div>
-                <div class="rcp-title">Never Let Me Go</div>
-                <div class="rcp-author">Kazuo Ishiguro</div>
-            </div>
-        </div>
-
-        <div class="rec-card-page" data-genre="scifi literary">
-            <div class="rcp-cover cv-2">
-                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="Braiding Sweetgrass" class="cover-img" />
-                <div class="rcp-overlay">
-                    <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                </div>
-            </div>
-            <div class="rcp-body">
-                <div class="rcp-tags">
-                    <span class="genre-tag">Sci-Fi</span>
-                    <span class="genre-tag">Literaria</span>
-                </div>
-                <div class="rcp-title">Braiding Sweetgrass</div>
-                <div class="rcp-author">Robin Wall Kimmerer</div>
-            </div>
-        </div>
-
-        <div class="rec-card-page" data-genre="mystery">
-            <div class="rcp-cover cv-6">
-                <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200" alt="La ciudad y la ciudad" class="cover-img" />
-                <div class="rcp-overlay">
-                    <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                </div>
-            </div>
-            <div class="rcp-body">
-                <div class="rcp-tags">
-                    <span class="genre-tag">Misterio</span>
-                </div>
-                <div class="rcp-title">La ciudad y la ciudad</div>
-                <div class="rcp-author">China Mieville</div>
-            </div>
-        </div>
         <div class="no-results" id="noResults" style="display:none;">
-            No hay recomendaciones para este genero todavia.
+            No hay recomendaciones para este género todavía.
         </div>
-
-    </div>
+    }
 </div>
 
 @section Scripts {
     <script>
-        function filterGenre(btn, genre) {
+        function filterGenre(btn, genreId) {
             document.querySelectorAll('.genre-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
 
@@ -238,8 +114,8 @@
             let visible = 0;
 
             cards.forEach((card, i) => {
-                const genres = card.dataset.genre || '';
-                const match = genre === 'todos' || genres.includes(genre);
+                const cardGenre = parseInt(card.dataset.genre || '0');
+                const match = genreId === 0 || cardGenre === genreId;
                 card.style.display = match ? '' : 'none';
                 if (match) {
                     card.style.animationDelay = (visible * 0.05) + 's';
@@ -254,4 +130,3 @@
         }
     </script>
 }
-

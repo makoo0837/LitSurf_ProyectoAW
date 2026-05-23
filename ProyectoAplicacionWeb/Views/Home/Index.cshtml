@@ -1,12 +1,39 @@
-﻿@{
+@{
     ViewData["Title"] = "Inicio";
     <link rel="stylesheet" href="~/css/estiloIndex.css" asp-append-version="true" />
+
+    var misLibros        = ViewBag.MisLibros        as List<ProyectoAplicacionWeb.Models.LitSurf.UserBook>  ?? new();
+    var librosRecientes  = ViewBag.LibrosRecientes  as List<ProyectoAplicacionWeb.Models.LitSurf.Book>      ?? new();
+    var actividadReciente= ViewBag.ActividadReciente as List<ProyectoAplicacionWeb.Models.LitSurf.Activity> ?? new();
+    var enLibrero        = ViewBag.EnLibrero        as HashSet<int>                                         ?? new();
+    var isLoggedIn       = Context.Session.GetString("UserId") != null;
+
+    string[] colores = { "cv-1", "cv-2", "cv-3", "cv-4", "cv-5", "cv-6", "cv-7" };
+    string Color(int id) => colores[id % colores.Length];
+
+    string AccionTexto(string tipo) => tipo switch
+    {
+        "termino" => "terminó de leer",
+        "empezo"  => "empezó a leer",
+        "resena"  => "escribió una reseña de",
+        "agrego"  => "agregó al librero",
+        _         => "interactuó con"
+    };
+
+    string TiempoRelativo(DateTime f)
+    {
+        var d = DateTime.Now - f;
+        if (d.TotalMinutes < 60) return $"hace {(int)d.TotalMinutes} min";
+        if (d.TotalHours   < 24) return $"hace {(int)d.TotalHours} h";
+        if (d.TotalDays    <  7) return $"hace {(int)d.TotalDays} días";
+        return f.ToString("dd MMM");
+    }
 }
-@* @section Styles {
-    <link rel="stylesheet" href="~/css/estiloIndex.css" asp-append-version="true" />
-} *@
+
 <div class="feed-wrap">
     <div class="feed-main-layout">
+
+        <!-- ══ COLUMNA IZQUIERDA: Leyendo actualmente ══ -->
         <aside class="feed-col-left">
             <div class="section-head">
                 <h2>Leyendo actualmente</h2>
@@ -14,99 +41,129 @@
             </div>
 
             <div class="reading-col">
-
-                <div class="reading-card-v">
-                    <div class="rcv-cover cv-2">
-                        <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200"
-                             alt="Braiding Sweetgrass"
-                             class="cover-img" />
+                @if (!isLoggedIn)
+                {
+                    <div style="text-align:center;padding:2rem 1rem;color:rgba(255,255,255,0.65);">
+                        <div style="font-size:2.5rem;margin-bottom:0.5rem;">📖</div>
+                        <p style="font-weight:700;font-size:0.9rem;margin-bottom:0.8rem;">
+                            Inicia sesión para ver tus libros en curso
+                        </p>
+                        <a asp-controller="Account" asp-action="Login"
+                           class="btn-pin btn-pin-shelf"
+                           style="display:inline-block;text-decoration:none;padding:6px 18px;">
+                            Iniciar sesión
+                        </a>
                     </div>
-                    <div class="rcv-info">
-                        <div class="rcv-title">La ciudad y la ciudad</div>
-                        <div class="rcv-author">China Miéville</div>
-                        <div class="progress-bar-wrap">
-                            <div class="progress-bar-fill" style="width:67%"></div>
-                        </div>
-                        <div class="rcv-footer">
-                            <span class="rc-pct">67%</span>
-                            <button class="btn-pin btn-pin-shelf" style="flex:none; padding:4px 14px;">Continuar</button>
-                        </div>
+                }
+                else if (!misLibros.Any())
+                {
+                    <div style="text-align:center;padding:2rem 1rem;color:rgba(255,255,255,0.65);">
+                        <div style="font-size:2.5rem;margin-bottom:0.5rem;">📚</div>
+                        <p style="font-weight:700;font-size:0.9rem;margin-bottom:0.8rem;">
+                            No tienes libros en progreso
+                        </p>
+                        <a asp-controller="Home" asp-action="Explorar"
+                           class="btn-pin btn-pin-shelf"
+                           style="display:inline-block;text-decoration:none;padding:6px 18px;">
+                            Explorar catálogo
+                        </a>
                     </div>
-                </div>
-
-                <div class="reading-card-v">
-                    <div class="rcv-cover cv-3">
-                        <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200"
-                             alt="Braiding Sweetgrass"
-                             class="cover-img" />
-                    </div>
-                    <div class="rcv-info">
-                        <div class="rcv-title">Braiding Sweetgrass</div>
-                        <div class="rcv-author">Robin Wall Kimmerer</div>
-                        <div class="progress-bar-wrap">
-                            <div class="progress-bar-fill" style="width:32%"></div>
+                }
+                else
+                {
+                    @foreach (var ub in misLibros)
+                    {
+                        <div class="reading-card-v">
+                            <div class="rcv-cover @Color(ub.BookId)">
+                                @if (!string.IsNullOrEmpty(ub.Book?.Cover))
+                                {
+                                    <img src="@ub.Book.Cover" alt="@ub.Book.BookName" class="cover-img" />
+                                }
+                            </div>
+                            <div class="rcv-info">
+                                <div class="rcv-title">@ub.Book?.BookName</div>
+                                <div class="rcv-author">@(ub.Book?.Author?.AuthorName ?? "—")</div>
+                                <div class="progress" style="height:5px;border-radius:4px;
+                                     background:rgba(100,160,210,0.2);margin:6px 0;">
+                                    <div class="progress-bar" role="progressbar"
+                                         style="width:@(ub.Progress)%;background:#4a9fd4;border-radius:4px;"
+                                         aria-valuenow="@ub.Progress" aria-valuemin="0" aria-valuemax="100">
+                                    </div>
+                                </div>
+                                <div class="rcv-footer">
+                                    <span style="font-size:0.74rem;font-weight:700;color:#4a9fd4;">
+                                        @(ub.Progress)%
+                                    </span>
+                                    <a asp-controller="Home" asp-action="UpdateBook"
+                                       asp-route-id="@ub.UserBookId"
+                                       class="btn-pin btn-pin-continue"
+                                       style="text-decoration:none;">
+                                        Continuar
+                                    </a>
+                                </div>
+                            </div>
                         </div>
-                        <div class="rcv-footer">
-                            <span class="rc-pct">32%</span>
-                            <button class="btn-pin btn-pin-shelf" style="flex:none; padding:4px 14px;">Continuar</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="reading-card-v">
-                    <div class="rcv-cover cv-5">
-                        <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200"
-                             alt="Braiding Sweetgrass"
-                             class="cover-img" />
-                    </div>
-                    <div class="rcv-info">
-                        <div class="rcv-title">Klara and the Sun</div>
-                        <div class="rcv-author">Kazuo Ishiguro</div>
-                        <div class="progress-bar-wrap">
-                            <div class="progress-bar-fill" style="width:89%"></div>
-                        </div>
-                        <div class="rcv-footer">
-                            <span class="rc-pct">89%</span>
-                            <button class="btn-pin btn-pin-shelf" style="flex:none; padding:4px 14px;">Continuar</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="reading-card-v">
-                    <div class="rcv-cover cv-7">
-                        <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200"
-                             alt="Braiding Sweetgrass"
-                             class="cover-img" />
-                    </div>
-                    <div class="rcv-info">
-                        <div class="rcv-title">Pachinko</div>
-                        <div class="rcv-author">Min Jin Lee</div>
-                        <div class="progress-bar-wrap">
-                            <div class="progress-bar-fill" style="width:18%"></div>
-                        </div>
-                        <div class="rcv-footer">
-                            <span class="rc-pct">18%</span>
-                            <button class="btn-pin btn-pin-shelf" style="flex:none; padding:4px 14px;">Continuar</button>
-                        </div>
-                    </div>
-                </div>
-
+                    }
+                }
             </div>
         </aside>
 
- 
+        <!-- ══ COLUMNA DERECHA ══ -->
         <div class="feed-col-right">
+
+            <!-- Actividad reciente -->
             <div class="feed-panel">
                 <div class="section-head" style="margin-top:0;">
                     <h2>Actividad reciente</h2>
                     <div class="section-line"></div>
                 </div>
 
-                <div class="activity-list">
-                    <!--añadir los datos del activity mas adelante-->
-                </div>
+                @if (!actividadReciente.Any())
+                {
+                    <div style="text-align:center;padding:1rem;color:rgba(255,255,255,0.5);font-size:0.88rem;">
+                        Aún no hay actividad en la comunidad.
+                    </div>
+                }
+                else
+                {
+                    <div class="activity-list" style="display:flex;flex-direction:column;gap:8px;">
+                        @foreach (var act in actividadReciente)
+                        {
+                            <div style="display:flex;align-items:center;gap:10px;padding:8px 0;
+                                        border-bottom:1px solid rgba(255,255,255,0.1);">
+                                <div class="@Color(act.UserId)"
+                                     style="width:36px;height:36px;border-radius:50%;flex-shrink:0;
+                                            display:flex;align-items:center;justify-content:center;
+                                            font-weight:800;color:#fff;font-size:0.85rem;">
+                                    @(act.User?.Username?[0].ToString().ToUpper() ?? "?")
+                                </div>
+                                <div style="flex:1;min-width:0;">
+                                    <div style="font-size:0.82rem;color:rgba(255,255,255,0.85);line-height:1.35;">
+                                        <span style="font-weight:700;">@act.User?.Username</span>
+                                        @AccionTexto(act.ActionType)
+                                        <span style="font-weight:700;color:#7bc8f0;">@act.Book?.BookName</span>
+                                    </div>
+                                    <div style="font-size:0.72rem;color:rgba(255,255,255,0.45);margin-top:2px;">
+                                        @TiempoRelativo(act.ActionDate)
+                                    </div>
+                                </div>
+                                @if (!string.IsNullOrEmpty(act.Book?.Cover))
+                                {
+                                    <img src="@act.Book.Cover" alt=""
+                                         style="width:32px;height:44px;object-fit:cover;border-radius:4px;flex-shrink:0;" />
+                                }
+                                else
+                                {
+                                    <div class="@Color(act.BookId)"
+                                         style="width:32px;height:44px;border-radius:4px;flex-shrink:0;"></div>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
             </div>
-           
+
+            <!-- Recomendados para ti -->
             <div class="feed-panel">
                 <div class="section-head" style="margin-top:0;">
                     <h2>Recomendados para ti</h2>
@@ -114,137 +171,69 @@
                 </div>
 
                 <div class="rec-grid">
+                    @foreach (var libro in librosRecientes)
+                    {
+                        var yaAgregado = enLibrero.Contains(libro.BookId);
 
-                    <div class="rec-card">
-                        <div class="rec-cover cv-1">
-                            <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200"
-                                 alt="The Dispossessed"
-                                 class="cover-img" />
-                        </div>
-                        <div class="rec-body">
-                            <div class="pin-tag tag-rec">Recomendado</div>
-                            <div class="pin-title">The Dispossessed</div>
-                            <div class="pin-author">Ursula K. Le Guin</div>
-                            <div class="pin-footer">
-                                <div class="pin-stars">★★★★★</div>
-                                <div class="pin-meta">4.6 · 12k</div>
+                        <div class="rec-card">
+                            <div class="rec-cover @Color(libro.BookId)">
+                                @if (!string.IsNullOrEmpty(libro.Cover))
+                                {
+                                    <img src="@libro.Cover" alt="@libro.BookName" class="cover-img" />
+                                }
                             </div>
-                            <div class="pin-actions">
-                                <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                                <button class="btn-pin btn-pin-review">Reseñar</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="rec-card">
-                        <div class="rec-cover cv-1">
-                            <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200"
-                                 alt="The Dispossessed"
-                                 class="cover-img" />
-                        </div>
-                        <div class="rec-body">
-                            <div class="pin-tag tag-pop">Popular</div>
-                            <div class="pin-title">Tomorrow, and Tomorrow</div>
-                            <div class="pin-author">Gabrielle Zevin</div>
-                            <div class="pin-footer">
-                                <div class="pin-stars">★★★★☆</div>
-                                <div class="pin-meta">4.3 · 28k</div>
-                            </div>
-                            <div class="pin-actions">
-                                <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                                <button class="btn-pin btn-pin-review">Reseñar</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="rec-card">
-                        <div class="rec-cover cv-1">
-                            <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200"
-                                 alt="The Dispossessed"
-                                 class="cover-img" />
-                        </div>
-                        <div class="rec-body">
-                            <div class="pin-tag tag-rec">Recomendado</div>
-                            <div class="pin-title">Piranesi</div>
-                            <div class="pin-author">Susanna Clarke</div>
-                            <div class="pin-footer">
-                                <div class="pin-stars">★★★★★</div>
-                                <div class="pin-meta">4.7 · 9k</div>
-                            </div>
-                            <div class="pin-actions">
-                                <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                                <button class="btn-pin btn-pin-review">Reseñar</button>
+                            <div class="rec-body">
+                                <span style="font-size:0.72rem;font-weight:700;color:#4a9fd4;
+                                             background:rgba(74,159,212,0.15);border-radius:8px;
+                                             padding:2px 8px;display:inline-block;margin-bottom:4px;">
+                                    @(libro.Genre?.GenreName ?? "Sin género")
+                                </span>
+                                <div style="font-weight:800;font-size:0.85rem;color:var(--p2-marino,#0d1f33);
+                                            line-height:1.25;margin-bottom:2px;white-space:nowrap;
+                                            overflow:hidden;text-overflow:ellipsis;">
+                                    @libro.BookName
+                                </div>
+                                <div style="font-size:0.75rem;color:var(--p1-slate,#5a8ab0);">
+                                    @(libro.Author?.AuthorName ?? "Autor desconocido")
+                                </div>
+                                <div class="pin-actions">
+                                    @if (isLoggedIn)
+                                    {
+                                        @if (yaAgregado)
+                                        {
+                                            <span class="btn-pin"
+                                                  style="background:rgba(40,180,80,0.85);cursor:default;font-size:0.75rem;">
+                                                ✓ En tu lista
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <form asp-controller="Home" asp-action="QuickAdd" method="post"
+                                                  style="display:contents;">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="bookId" value="@libro.BookId" />
+                                                <button type="submit" class="btn-pin btn-pin-shelf"
+                                                        style="border:none;font-size:0.75rem;">
+                                                    + Mi lista
+                                                </button>
+                                            </form>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <a asp-controller="Account" asp-action="Login"
+                                           class="btn-pin btn-pin-shelf"
+                                           style="text-decoration:none;font-size:0.75rem;">
+                                            Iniciar sesión
+                                        </a>
+                                    }
+                                </div>
                             </div>
                         </div>
-                    </div>
-
-                    <div class="rec-card">
-                        <div class="rec-cover cv-1">
-                            <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200"
-                                 alt="The Dispossessed"
-                                 class="cover-img" />
-                        </div>
-                        <div class="rec-body">
-                            <div class="pin-tag tag-new">Nuevo</div>
-                            <div class="pin-title">James</div>
-                            <div class="pin-author">Percival Everett</div>
-                            <div class="pin-footer">
-                                <div class="pin-stars">★★★★★</div>
-                                <div class="pin-meta">4.5 · 6k</div>
-                            </div>
-                            <div class="pin-actions">
-                                <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                                <button class="btn-pin btn-pin-review">Reseñar</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="rec-card">
-                        <div class="rec-cover cv-1">
-                            <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200"
-                                 alt="The Dispossessed"
-                                 class="cover-img" />
-                        </div>
-                        <div class="rec-body">
-                            <div class="pin-tag tag-rec">Recomendado</div>
-                            <div class="pin-title">A Psalm for the Wild-Built</div>
-                            <div class="pin-author">Becky Chambers</div>
-                            <div class="pin-footer">
-                                <div class="pin-stars">★★★★★</div>
-                                <div class="pin-meta">4.5 · 18k</div>
-                            </div>
-                            <div class="pin-actions">
-                                <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                                <button class="btn-pin btn-pin-review">Reseñar</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="rec-card">
-                        <div class="rec-cover cv-1">
-                            <img src="https://images.indianexpress.com/2020/12/books.jpg?w=1200"
-                                 alt="The Dispossessed"
-                                 class="cover-img" />
-                        </div>
-                        <div class="rec-body">
-                            <div class="pin-tag tag-pop">Popular</div>
-                            <div class="pin-title">The Way of Kings</div>
-                            <div class="pin-author">Brandon Sanderson</div>
-                            <div class="pin-footer">
-                                <div class="pin-stars">★★★★★</div>
-                                <div class="pin-meta">4.6 · 92k</div>
-                            </div>
-                            <div class="pin-actions">
-                                <button class="btn-pin btn-pin-shelf">+ Librero</button>
-                                <button class="btn-pin btn-pin-review">Reseñar</button>
-                            </div>
-                        </div>
-                    </div>
-
+                    }
                 </div>
             </div>
 
         </div>
     </div>
-
 </div>
