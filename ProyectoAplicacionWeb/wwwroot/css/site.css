@@ -1141,3 +1141,15 @@ dl.row dd {
     display: flex;
     align-items: flex-start;
 }
+
+/* ── Animación global pin-fadeup ── */
+@keyframes pin-fadeup {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

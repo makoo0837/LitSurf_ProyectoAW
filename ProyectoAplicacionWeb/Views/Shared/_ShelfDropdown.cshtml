@@ -1,0 +1,27 @@
+@{
+    int bookId  = (int)(ViewData["bookId"] ?? 0);
+    var shelves = ViewData["shelves"] as List<ProyectoAplicacionWeb.Models.LitSurf.Shelf> ?? new();
+    string dropId = "sdd-" + bookId;
+}
+
+<div class="shelf-add-wrap" style="display:inline-block;position:relative;">
+    <button type="button"
+            class="btn-pin btn-pin-shelf shelf-add-toggle"
+            onclick="toggleShelfDrop(@bookId)"
+            style="border:none;font-size:0.78rem;padding:4px 10px;"
+            title="Añadir a librero">
+        ☰
+    </button>
+    <div class="shelf-add-drop" id="@dropId" style="display:none;">
+        <div class="shelf-drop-header">Añadir a librero:</div>
+        @foreach (var shelf in shelves)
+        {
+            <form asp-controller="Home" asp-action="AddToShelf" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="shelfId" value="@shelf.ShelfId" />
+                <input type="hidden" name="bookId"  value="@bookId" />
+                <button type="submit" class="shelf-drop-item">@shelf.ShelfName</button>
+            </form>
+        }
+    </div>
+</div>
