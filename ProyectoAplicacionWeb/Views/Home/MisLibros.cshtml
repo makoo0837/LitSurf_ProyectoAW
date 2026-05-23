@@ -54,7 +54,7 @@
                             <form asp-controller="Home" asp-action="DeleteShelf"
                                   asp-route-id="@shelf.ShelfId" method="post"
                                   style="display:inline;"
-                                  onsubmit="return confirm('¿Eliminar el librero \"@shelf.ShelfName\"?')">
+                                  onsubmit="return confirm('¿Eliminar este librero?')">
                                 @Html.AntiForgeryToken()
                                 <button type="submit" class="shelf-delete-btn"
                                         onclick="event.stopPropagation()" title="Eliminar librero">×</button>
