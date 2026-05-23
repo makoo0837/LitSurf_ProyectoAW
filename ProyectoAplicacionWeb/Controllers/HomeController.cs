@@ -188,14 +188,127 @@ namespace ProyectoAplicacionWeb.Controllers
                 .OrderByDescending(u => u.LastUpdated)
                 .ToListAsync();
 
-            // Libreros del usuario
             var shelves = await _context.Shelves
+                .Include(s => s.ShelfBooks).ThenInclude(sb => sb.Book).ThenInclude(b => b.Author)
                 .Where(s => s.UserId == uid)
+                .OrderBy(s => s.CreatedAt)
                 .ToListAsync();
 
-            ViewBag.UserBooks = userBooks;
-            ViewBag.Shelves = shelves;
+            var userReviews = await _context.Reviews
+                .Where(r => r.UserId == uid)
+                .ToListAsync();
+
+            ViewBag.UserBooks    = userBooks;
+            ViewBag.Shelves      = shelves;
+            ViewBag.UserReviews  = userReviews.ToDictionary(r => r.BookId, r => r.Rating);
             return View();
+        }
+
+        // ── CreateShelf POST ───────────────────────────────
+        [HttpPost]
+        [RequireLogin]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateShelf(string shelfName)
+        {
+            if (!int.TryParse(HttpContext.Session.GetString("UserId"), out int uid))
+                return RedirectToAction("Login", "Account");
+
+            if (string.IsNullOrWhiteSpace(shelfName))
+            {
+                TempData["Error"] = "El nombre del librero no puede estar vacío.";
+                return RedirectToAction("MisLibros");
+            }
+
+            _context.Shelves.Add(new Shelf
+            {
+                UserId    = uid,
+                ShelfName = shelfName.Trim(),
+                CreatedAt = DateTime.Now,
+            });
+
+            await _context.SaveChangesAsync();
+            TempData["Success"] = $"Librero \"{shelfName.Trim()}\" creado.";
+            return RedirectToAction("MisLibros");
+        }
+
+        // ── DeleteShelf POST ───────────────────────────────
+        [HttpPost]
+        [RequireLogin]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteShelf(int id)
+        {
+            if (!int.TryParse(HttpContext.Session.GetString("UserId"), out int uid))
+                return RedirectToAction("Login", "Account");
+
+            var shelf = await _context.Shelves
+                .FirstOrDefaultAsync(s => s.ShelfId == id && s.UserId == uid);
+
+            if (shelf != null)
+            {
+                _context.Shelves.Remove(shelf);
+                await _context.SaveChangesAsync();
+                TempData["Success"] = "Librero eliminado.";
+            }
+
+            return RedirectToAction("MisLibros");
+        }
+
+        // ── AddToShelf POST ────────────────────────────────
+        [HttpPost]
+        [RequireLogin]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddToShelf(int shelfId, int bookId)
+        {
+            if (!int.TryParse(HttpContext.Session.GetString("UserId"), out int uid))
+                return RedirectToAction("Login", "Account");
+
+            var shelf = await _context.Shelves
+                .FirstOrDefaultAsync(s => s.ShelfId == shelfId && s.UserId == uid);
+
+            if (shelf == null) return NotFound();
+
+            bool alreadyIn = await _context.ShelfBooks
+                .AnyAsync(sb => sb.ShelfId == shelfId && sb.BookId == bookId);
+
+            if (!alreadyIn)
+            {
+                _context.ShelfBooks.Add(new ShelfBook
+                {
+                    ShelfId   = shelfId,
+                    BookId    = bookId,
+                    AddedDate = DateTime.Now,
+                });
+                await _context.SaveChangesAsync();
+                TempData["Success"] = $"Libro añadido a \"{shelf.ShelfName}\".";
+            }
+            else
+            {
+                TempData["Error"] = "El libro ya está en ese librero.";
+            }
+
+            return RedirectToAction("MisLibros");
+        }
+
+        // ── RemoveFromShelf POST ───────────────────────────
+        [HttpPost]
+        [RequireLogin]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveFromShelf(int shelfBookId)
+        {
+            if (!int.TryParse(HttpContext.Session.GetString("UserId"), out int uid))
+                return RedirectToAction("Login", "Account");
+
+            var sb = await _context.ShelfBooks
+                .Include(x => x.Shelf)
+                .FirstOrDefaultAsync(x => x.ShelfBookId == shelfBookId && x.Shelf.UserId == uid);
+
+            if (sb != null)
+            {
+                _context.ShelfBooks.Remove(sb);
+                await _context.SaveChangesAsync();
+            }
+
+            return RedirectToAction("MisLibros");
         }
         // ── QuickAdd (Añadir a mi lista desde Explorar) ──────────────────
         [HttpPost]
