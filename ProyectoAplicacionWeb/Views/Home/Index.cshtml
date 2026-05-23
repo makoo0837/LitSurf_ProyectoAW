@@ -227,6 +227,12 @@
                                             Iniciar sesión
                                         </a>
                                     }
+                                    <a asp-controller="Home" asp-action="BookReviews"
+                                       asp-route-id="@libro.BookId"
+                                       class="btn-pin btn-pin-review"
+                                       style="text-decoration:none;font-size:0.75rem;">
+                                        ★ Reseñas
+                                    </a>
                                 </div>
                             </div>
                         </div>

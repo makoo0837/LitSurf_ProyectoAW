@@ -337,6 +337,107 @@ namespace ProyectoAplicacionWeb.Controllers
             return RedirectToAction("MisLibros");
         }
 
+        // ── BookReviews GET ────────────────────────────────
+        public async Task<IActionResult> BookReviews(int id)
+        {
+            var book = await _context.Books
+                .Include(b => b.Author)
+                .Include(b => b.Genre)
+                .FirstOrDefaultAsync(b => b.BookId == id);
+
+            if (book == null) return NotFound();
+
+            var reviews = await _context.Reviews
+                .Include(r => r.User)
+                .Where(r => r.BookId == id)
+                .OrderByDescending(r => r.ReviewDate)
+                .ToListAsync();
+
+            bool yaReseno = false;
+            if (int.TryParse(HttpContext.Session.GetString("UserId"), out int uid))
+                yaReseno = reviews.Any(r => r.UserId == uid);
+
+            double avgRating = reviews.Any() ? reviews.Average(r => r.Rating) : 0;
+
+            ViewBag.Book      = book;
+            ViewBag.Reviews   = reviews;
+            ViewBag.YaReseno  = yaReseno;
+            ViewBag.AvgRating = avgRating;
+            return View();
+        }
+
+        // ── WriteReview GET ────────────────────────────────
+        [RequireLogin]
+        public async Task<IActionResult> WriteReview(int bookId)
+        {
+            if (!int.TryParse(HttpContext.Session.GetString("UserId"), out int uid))
+                return RedirectToAction("Login", "Account");
+
+            var book = await _context.Books
+                .Include(b => b.Author)
+                .FirstOrDefaultAsync(b => b.BookId == bookId);
+
+            if (book == null) return NotFound();
+
+            var existing = await _context.Reviews
+                .FirstOrDefaultAsync(r => r.UserId == uid && r.BookId == bookId);
+
+            ViewBag.Book           = book;
+            ViewBag.ExistingReview = existing;
+            return View();
+        }
+
+        // ── WriteReview POST ───────────────────────────────
+        [HttpPost]
+        [RequireLogin]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> WriteReview(int bookId, string? reviewTitle, string? comment, int rating)
+        {
+            if (!int.TryParse(HttpContext.Session.GetString("UserId"), out int uid))
+                return RedirectToAction("Login", "Account");
+
+            if (rating < 1 || rating > 5)
+            {
+                TempData["Error"] = "La calificación debe ser entre 1 y 5.";
+                return RedirectToAction("WriteReview", new { bookId });
+            }
+
+            var existing = await _context.Reviews
+                .FirstOrDefaultAsync(r => r.UserId == uid && r.BookId == bookId);
+
+            if (existing != null)
+            {
+                existing.ReviewTitle = reviewTitle;
+                existing.Comment     = comment;
+                existing.Rating      = rating;
+                existing.ReviewDate  = DateTime.Now;
+            }
+            else
+            {
+                _context.Reviews.Add(new Review
+                {
+                    UserId      = uid,
+                    BookId      = bookId,
+                    ReviewTitle = reviewTitle,
+                    Comment     = comment,
+                    Rating      = rating,
+                    ReviewDate  = DateTime.Now,
+                });
+
+                _context.Activities.Add(new Activity
+                {
+                    UserId     = uid,
+                    BookId     = bookId,
+                    ActionType = "resena",
+                    ActionDate = DateTime.Now,
+                });
+            }
+
+            await _context.SaveChangesAsync();
+            TempData["Success"] = "Reseña guardada.";
+            return RedirectToAction("BookReviews", new { id = bookId });
+        }
+
         public IActionResult Privacy() => View();
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
