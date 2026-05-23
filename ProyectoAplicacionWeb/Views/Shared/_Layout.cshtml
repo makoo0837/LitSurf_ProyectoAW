@@ -109,6 +109,16 @@
                                         </li>
                                         <li><hr class="dropdown-divider"></li>
                                     }
+                                    @if (isUser)
+                                    {
+                                        <li>
+                                            <a class="dropdown-item"
+                                                   asp-controller="Profile" asp-action="Index">
+                                                Mi perfil
+                                            </a>
+                                        </li>
+                                        <li><hr class="dropdown-divider"></li>
+                                    }
                                     <li>
                                         <form asp-controller="Account" asp-action="Logout" method="post">
                                             @Html.AntiForgeryToken()

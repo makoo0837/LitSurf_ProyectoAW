@@ -1,0 +1,174 @@
+@{
+    ViewData["Title"] = "Mi perfil";
+    <link rel="stylesheet" href="~/css/estiloProfile.css" asp-append-version="true" />
+
+    var user      = ViewBag.User as ProyectoAplicacionWeb.Models.LitSurf.User;
+    int total     = (int)(ViewBag.TotalBooks ?? 0);
+    int leyendo   = (int)(ViewBag.Leyendo    ?? 0);
+    int leidos    = (int)(ViewBag.Leidos     ?? 0);
+    int porLeer   = (int)(ViewBag.PorLeer    ?? 0);
+    int resenas   = (int)(ViewBag.Reviews    ?? 0);
+    int libreros  = (int)(ViewBag.Shelves    ?? 0);
+
+    string initials = ((user?.Name?[0].ToString() ?? "") + (user?.Lastname?[0].ToString() ?? "")).ToUpper();
+
+    string[] avatarColors = { "cv-2", "cv-3", "cv-4", "cv-5" };
+    string avatarColor    = avatarColors[(user?.UserId ?? 0) % avatarColors.Length];
+}
+
+<div class="prof-wrap">
+
+    <!-- ══ HERO ══ -->
+    <div class="prof-hero">
+        <div class="prof-avatar @avatarColor">@initials</div>
+        <div class="prof-hero-info">
+            <h1 class="prof-name">@user?.Name @user?.Lastname</h1>
+            <div class="prof-username">@@@user?.Username</div>
+            <div class="prof-since">Miembro desde @user?.CreatedAt.ToString("MMMM yyyy")</div>
+        </div>
+    </div>
+
+    <!-- ══ STATS ══ -->
+    <div class="prof-stats">
+        <div class="prof-stat">
+            <span class="prof-stat-num">@total</span>
+            <span class="prof-stat-label">En mi lista</span>
+        </div>
+        <div class="prof-stat">
+            <span class="prof-stat-num">@leyendo</span>
+            <span class="prof-stat-label">Leyendo</span>
+        </div>
+        <div class="prof-stat">
+            <span class="prof-stat-num">@leidos</span>
+            <span class="prof-stat-label">Leídos</span>
+        </div>
+        <div class="prof-stat">
+            <span class="prof-stat-num">@porLeer</span>
+            <span class="prof-stat-label">Por leer</span>
+        </div>
+        <div class="prof-stat">
+            <span class="prof-stat-num">@resenas</span>
+            <span class="prof-stat-label">Reseñas</span>
+        </div>
+        <div class="prof-stat">
+            <span class="prof-stat-num">@libreros</span>
+            <span class="prof-stat-label">Libreros</span>
+        </div>
+    </div>
+
+    <!-- ══ DOS COLUMNAS ══ -->
+    <div class="prof-grid">
+
+        <!-- Editar datos -->
+        <div class="prof-card">
+            <div class="prof-card-head">
+                <div class="prof-card-icon">✏️</div>
+                <h2 class="prof-card-title">Editar perfil</h2>
+            </div>
+
+            <form asp-controller="Profile" asp-action="UpdateProfile" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="prof-field">
+                    <label class="prof-label">Nombre</label>
+                    <input type="text" name="name" class="prof-input"
+                           value="@user?.Name" required maxlength="100" />
+                </div>
+
+                <div class="prof-field">
+                    <label class="prof-label">Apellido</label>
+                    <input type="text" name="lastname" class="prof-input"
+                           value="@user?.Lastname" required maxlength="100" />
+                </div>
+
+                <div class="prof-field">
+                    <label class="prof-label">Nombre de usuario</label>
+                    <input type="text" name="username" class="prof-input"
+                           value="@user?.Username" required maxlength="100"
+                           autocomplete="username" />
+                </div>
+
+                <div class="prof-field">
+                    <label class="prof-label">Correo electrónico</label>
+                    <input type="email" name="email" class="prof-input"
+                           value="@user?.Email" required maxlength="150" />
+                </div>
+
+                <div class="prof-field">
+                    <label class="prof-label">Fecha de nacimiento <span class="prof-optional">(opcional)</span></label>
+                    <input type="date" name="birthdate" class="prof-input"
+                           value="@(user?.Birthdate?.ToString("yyyy-MM-dd") ?? "")" />
+                </div>
+
+                <button type="submit" class="btn-pin btn-pin-shelf prof-submit">
+                    Guardar cambios
+                </button>
+            </form>
+        </div>
+
+        <!-- Cambiar contraseña -->
+        <div class="prof-card">
+            <div class="prof-card-head">
+                <div class="prof-card-icon">🔒</div>
+                <h2 class="prof-card-title">Cambiar contraseña</h2>
+            </div>
+
+            <form asp-controller="Profile" asp-action="ChangePassword" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="prof-field">
+                    <label class="prof-label">Contraseña actual</label>
+                    <input type="password" name="currentPassword" class="prof-input"
+                           required autocomplete="current-password" />
+                </div>
+
+                <div class="prof-field">
+                    <label class="prof-label">Nueva contraseña</label>
+                    <input type="password" name="newPassword" id="newPwd" class="prof-input"
+                           required minlength="6" autocomplete="new-password" />
+                    <div class="prof-hint">Mínimo 6 caracteres</div>
+                </div>
+
+                <div class="prof-field">
+                    <label class="prof-label">Confirmar nueva contraseña</label>
+                    <input type="password" name="confirmPassword" id="confirmPwd" class="prof-input"
+                           required autocomplete="new-password" />
+                    <div class="prof-match-hint" id="matchHint"></div>
+                </div>
+
+                <button type="submit" class="btn-pin btn-pin-remove prof-submit" style="border:none;">
+                    Cambiar contraseña
+                </button>
+            </form>
+        </div>
+
+    </div>
+
+    <!-- Link a Mis Libros -->
+    <div style="text-align:center;margin-top:8px;">
+        <a asp-controller="Home" asp-action="MisLibros"
+           class="btn-pin btn-pin-back"
+           style="text-decoration:none;padding:8px 24px;font-size:0.88rem;">
+            ← Mis libros
+        </a>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        const np = document.getElementById('newPwd');
+        const cp = document.getElementById('confirmPwd');
+        const hint = document.getElementById('matchHint');
+
+        function checkMatch() {
+            if (!cp.value) { hint.textContent = ''; return; }
+            const ok = np.value === cp.value;
+            hint.textContent = ok ? '✓ Las contraseñas coinciden' : '✗ No coinciden';
+            hint.style.color = ok ? '#308040' : '#c04040';
+        }
+
+        np.addEventListener('input', checkMatch);
+        cp.addEventListener('input', checkMatch);
+    </script>
+}
