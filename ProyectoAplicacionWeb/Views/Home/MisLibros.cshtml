@@ -155,10 +155,11 @@
                                        asp-route-bookId="@ub.BookId"
                                        class="btn-pin btn-pin-review"
                                        style="text-decoration:none;font-size:0.78rem;">★ Reseñar</a>
-                                    @if (shelves.Any())
-                                    {
-                                        @await Html.PartialAsync("_ShelfDropdown", new ViewDataDictionary(ViewData) { { "bookId", ub.BookId }, { "dropShelves", shelves } })
-                                    }
+                                    <button type="button" class="btn-pin btn-pin-shelf"
+                                            data-bookid="@ub.BookId"
+                                            data-bookname="@(ub.Book?.BookName ?? "")"
+                                            onclick="openShelfPicker(this.dataset.bookid, this.dataset.bookname)"
+                                            style="border:none;font-size:0.78rem;">☰ Librero</button>
                                     <form asp-controller="Home" asp-action="RemoveBook"
                                           asp-route-id="@ub.UserBookId" method="post" style="display:inline;"
                                           onsubmit="return confirm('¿Quitar este libro de tu lista?')">
@@ -211,10 +212,11 @@
                                        asp-route-id="@ub.UserBookId"
                                        class="btn-pin btn-pin-shelf"
                                        style="text-decoration:none;font-size:0.78rem;">Editar</a>
-                                    @if (shelves.Any())
-                                    {
-                                        @await Html.PartialAsync("_ShelfDropdown", new ViewDataDictionary(ViewData) { { "bookId", ub.BookId }, { "dropShelves", shelves } })
-                                    }
+                                    <button type="button" class="btn-pin btn-pin-shelf"
+                                            data-bookid="@ub.BookId"
+                                            data-bookname="@(ub.Book?.BookName ?? "")"
+                                            onclick="openShelfPicker(this.dataset.bookid, this.dataset.bookname)"
+                                            style="border:none;font-size:0.78rem;">☰ Librero</button>
                                 </td>
                             </tr>
                         }
@@ -248,10 +250,11 @@
                                        asp-route-bookId="@ub.BookId"
                                        class="btn-pin btn-pin-review"
                                        style="text-decoration:none;font-size:0.78rem;">★ Reseñar</a>
-                                    @if (shelves.Any())
-                                    {
-                                        @await Html.PartialAsync("_ShelfDropdown", new ViewDataDictionary(ViewData) { { "bookId", ub.BookId }, { "dropShelves", shelves } })
-                                    }
+                                    <button type="button" class="btn-pin btn-pin-shelf"
+                                            data-bookid="@ub.BookId"
+                                            data-bookname="@(ub.Book?.BookName ?? "")"
+                                            onclick="openShelfPicker(this.dataset.bookid, this.dataset.bookname)"
+                                            style="border:none;font-size:0.78rem;">☰ Librero</button>
                                     <form asp-controller="Home" asp-action="RemoveBook"
                                           asp-route-id="@ub.UserBookId" method="post" style="display:inline;"
                                           onsubmit="return confirm('¿Quitar este libro de tu lista?')">

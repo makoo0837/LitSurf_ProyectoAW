@@ -1,0 +1,86 @@
+@model List<ProyectoAplicacionWeb.Models.LitSurf.Shelf>
+
+<div id="shelfPickerModal" class="sp-overlay" style="display:none;">
+    <div class="sp-card">
+
+        <div class="sp-header">
+            <div>
+                <div class="sp-header-label">Añadir a librero</div>
+                <div class="sp-book-name" id="spBookName"></div>
+            </div>
+            <button type="button" class="sp-close" onclick="closeShelfPicker()">×</button>
+        </div>
+
+        <!-- Libreros fijos -->
+        <div class="sp-section">
+            <div class="sp-section-label">Libreros fijos</div>
+            <div class="sp-tiles">
+                <button type="button" class="sp-tile sp-tile-blue" onclick="pickFixedShelf('PorLeer')">
+                    <span class="sp-tile-icon">📚</span>
+                    <span class="sp-tile-name">Por leer</span>
+                </button>
+                <button type="button" class="sp-tile sp-tile-orange" onclick="pickFixedShelf('Leyendo')">
+                    <span class="sp-tile-icon">📖</span>
+                    <span class="sp-tile-name">Leyendo</span>
+                </button>
+                <button type="button" class="sp-tile sp-tile-green" onclick="pickFixedShelf('Leido')">
+                    <span class="sp-tile-icon">✓</span>
+                    <span class="sp-tile-name">Leído</span>
+                </button>
+            </div>
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="sp-section">
+                <div class="sp-section-label">Mis libreros</div>
+                <div class="sp-tiles">
+                    @foreach (var shelf in Model)
+                    {
+                        <button type="button" class="sp-tile sp-tile-purple"
+                                onclick="pickCustomShelf(@shelf.ShelfId)">
+                            <span class="sp-tile-icon">📂</span>
+                            <span class="sp-tile-name">@shelf.ShelfName</span>
+                        </button>
+                    }
+                </div>
+            </div>
+        }
+
+        <!-- Formularios ocultos -->
+        <form id="spFormFixed" asp-controller="Home" asp-action="QuickAdd" method="post" style="display:none;">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="spBookIdFixed" name="bookId" />
+            <input type="hidden" id="spStatus"      name="status"  value="PorLeer" />
+        </form>
+        <form id="spFormCustom" asp-controller="Home" asp-action="AddToShelf" method="post" style="display:none;">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="spBookIdCustom" name="bookId"  />
+            <input type="hidden" id="spShelfId"      name="shelfId" value="0" />
+        </form>
+
+    </div>
+</div>
+
+<script>
+    function openShelfPicker(bookId, bookName) {
+        document.getElementById('spBookName').textContent      = bookName;
+        document.getElementById('spBookIdFixed').value         = bookId;
+        document.getElementById('spBookIdCustom').value        = bookId;
+        document.getElementById('shelfPickerModal').style.display = 'flex';
+    }
+    function closeShelfPicker() {
+        document.getElementById('shelfPickerModal').style.display = 'none';
+    }
+    function pickFixedShelf(status) {
+        document.getElementById('spStatus').value = status;
+        document.getElementById('spFormFixed').submit();
+    }
+    function pickCustomShelf(shelfId) {
+        document.getElementById('spShelfId').value = shelfId;
+        document.getElementById('spFormCustom').submit();
+    }
+    document.getElementById('shelfPickerModal').addEventListener('click', function (e) {
+        if (e.target === this) closeShelfPicker();
+    });
+</script>

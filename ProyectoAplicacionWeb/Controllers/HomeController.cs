@@ -310,54 +310,60 @@ namespace ProyectoAplicacionWeb.Controllers
 
             return RedirectToAction("MisLibros");
         }
-        // ── QuickAdd (Añadir a mi lista desde Explorar) ──────────────────
+        // ── QuickAdd (Añadir / mover libro a librero fijo) ──────────────
         [HttpPost]
         [RequireLogin]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> QuickAdd(int bookId)
+        public async Task<IActionResult> QuickAdd(int bookId, string status = "PorLeer")
         {
-            // 1. Validar sesión con el mismo estilo que ya usas
+            var validStatuses = new[] { "PorLeer", "Leyendo", "Leido" };
+            if (!validStatuses.Contains(status)) status = "PorLeer";
+
             if (!int.TryParse(HttpContext.Session.GetString("UserId"), out int uid))
-            {
                 return RedirectToAction("Login", "Account");
-            }
 
-            // 2. Verificar que no lo tenga ya registrado
-            bool alreadyExists = await _context.UserBooks
-                .AnyAsync(u => u.UserId == uid && u.BookId == bookId);
+            var existing = await _context.UserBooks
+                .FirstOrDefaultAsync(u => u.UserId == uid && u.BookId == bookId);
 
-            if (!alreadyExists)
+            if (existing == null)
             {
-                // 3. Crear el registro en UserBook
-                var newUserBook = new UserBook
+                _context.UserBooks.Add(new UserBook
                 {
-                    UserId = uid,
-                    BookId = bookId,
-                    Status = "PorLeer", // Estado inicial
-                    Progress = 0,
-                    StartDate = DateTime.Now,
-                    LastUpdated = DateTime.Now
-                };
-
-                _context.UserBooks.Add(newUserBook);
-
-                // 4. BONUS: Crear la Actividad para la vista "Comunidad"
-                var nuevaActividad = new Activity // Usa el alias que ya tienes definido arriba
+                    UserId      = uid,
+                    BookId      = bookId,
+                    Status      = status,
+                    Progress    = status == "Leido" ? 100 : 0,
+                    StartDate   = DateTime.Now,
+                    LastUpdated = DateTime.Now,
+                    FinishDate  = status == "Leido" ? DateTime.Now : null,
+                });
+                _context.Activities.Add(new Activity
                 {
-                    UserId = uid,
-                    BookId = bookId,
+                    UserId     = uid,
+                    BookId     = bookId,
                     ActionType = "agrego",
                     ActionDate = DateTime.Now,
-              
-                };
-
-                _context.Activities.Add(nuevaActividad);
-
-                // 5. Guardar todo en la base de datos
-                await _context.SaveChangesAsync();
+                });
+            }
+            else
+            {
+                existing.Status      = status;
+                existing.LastUpdated = DateTime.Now;
+                if (status == "Leido")
+                {
+                    existing.Progress  = 100;
+                    existing.FinishDate ??= DateTime.Now;
+                }
             }
 
-            // Regresamos a Explorar para que siga navegando
+            await _context.SaveChangesAsync();
+
+            var referer = Request.Headers["Referer"].ToString();
+            if (!string.IsNullOrEmpty(referer)
+                && Uri.TryCreate(referer, UriKind.Absolute, out var uri)
+                && string.Equals(uri.Host, Request.Host.Host, StringComparison.OrdinalIgnoreCase))
+                return Redirect(referer);
+
             return RedirectToAction("Explorar");
         }
         // ── UpdateBook GET ─────────────────────────────────
