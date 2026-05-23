@@ -1,3 +1,294 @@
+/* =============================================
+   DESIGN TOKENS — LITSURF FRUTIGER AERO
+   ============================================= */
+:root {
+    /* Azul primario */
+    --ls-blue-1:    #6fb3f0;
+    --ls-blue-2:    #3080e0;
+    --ls-blue-3:    #2060a0;
+    /* Verde secundario */
+    --ls-green-1:   #70d080;
+    --ls-green-2:   #40a050;
+    --ls-green-3:   #308040;
+    /* Naranja acción */
+    --ls-orange-1:  #f0a060;
+    --ls-orange-2:  #e08040;
+    --ls-orange-3:  #c06030;
+    /* Rojo eliminar */
+    --ls-red-1:     #f08080;
+    --ls-red-2:     #d04040;
+    --ls-red-3:     #b03030;
+    /* Tinta / texto */
+    --ls-ink-dark:  #1a3a5c;
+    --ls-ink-navy:  #1a4469;
+    --ls-ink-mid:   #2a6090;
+    --ls-ink-light: #5a8ab0;
+    --ls-ink-muted: rgba(26,68,105,0.55);
+    /* Glassmorphism */
+    --ls-glass-bg:     rgba(255,255,255,0.24);
+    --ls-glass-border: rgba(255,255,255,0.65);
+    --ls-glass-shadow: 0 6px 28px rgba(33,74,214,0.12);
+    /* Tipografía */
+    --ls-text-xs:   0.8rem;
+    --ls-text-sm:   0.9rem;
+    --ls-text-base: 1rem;
+    --ls-text-md:   1.1rem;
+    --ls-text-lg:   1.25rem;
+    /* Radios */
+    --ls-r-s:       10px;
+    --ls-r-m:       16px;
+    --ls-r-l:       20px;
+    --ls-r-pill:    50px;
+}
+
+/* =============================================
+   BASE — Tamaño tipográfico global
+   ============================================= */
+body {
+    font-size: 16.5px;
+    font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+    color: var(--ls-ink-dark);
+}
+
+/* =============================================
+   COLORES DE PORTADA (cv-1 … cv-7)
+   Frutiger Aero — usados en todos los listados
+   ============================================= */
+.cv-1 { background: linear-gradient(145deg, #4eb8f0 0%, #2070d0 55%, #1850a0 100%); }
+.cv-2 { background: linear-gradient(145deg, #9b7fe8 0%, #6040c0 55%, #4428a0 100%); }
+.cv-3 { background: linear-gradient(145deg, #52d098 0%, #28a060 55%, #187848 100%); }
+.cv-4 { background: linear-gradient(145deg, #f0a050 0%, #d07020 55%, #a85010 100%); }
+.cv-5 { background: linear-gradient(145deg, #f07090 0%, #c84060 55%, #a02848 100%); }
+.cv-6 { background: linear-gradient(145deg, #58b8e8 0%, #2880c0 55%, #165888 100%); }
+.cv-7 { background: linear-gradient(145deg, #68d8b8 0%, #30a890 55%, #187868 100%); }
+
+/* Brillo interno tipo Frutiger para las portadas */
+.cv-1::after, .cv-2::after, .cv-3::after,
+.cv-4::after, .cv-5::after, .cv-6::after, .cv-7::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom,
+        rgba(255,255,255,0.32) 0%,
+        rgba(255,255,255,0.10) 45%,
+        transparent 100%);
+    pointer-events: none;
+    border-radius: inherit;
+}
+
+/* =============================================
+   ENCABEZADOS DE SECCIÓN
+   ============================================= */
+.section-head {
+    margin-bottom: 0.9rem;
+}
+    .section-head h2 {
+        font-weight: 800;
+        font-size: var(--ls-text-md);
+        color: var(--ls-ink-navy);
+        margin: 0 0 0.4rem;
+    }
+.section-line {
+    height: 2px;
+    background: linear-gradient(90deg,
+        rgba(48,128,224,0.50) 0%,
+        rgba(48,128,224,0.10) 70%,
+        transparent 100%);
+    border-radius: 2px;
+    margin-bottom: 0.9rem;
+}
+
+/* =============================================
+   PANEL / TARJETA GLASS GLOBAL
+   ============================================= */
+.ls-panel {
+    background: var(--ls-glass-bg);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid var(--ls-glass-border);
+    border-radius: var(--ls-r-l);
+    padding: 1.5rem;
+    box-shadow: var(--ls-glass-shadow), inset 0 1px 0 rgba(255,255,255,0.90);
+}
+
+/* =============================================
+   ENVOLTORIO DE FEED
+   ============================================= */
+.feed-wrap {
+    padding: 8px 0 40px;
+    position: relative;
+    z-index: 1;
+}
+
+/* =============================================
+   BOTONES ESTÁNDAR — btn-pin
+   (Frutiger Aero pill con brillo interno)
+   ============================================= */
+.btn-pin {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--ls-r-m);
+    padding: 7px 16px;
+    font-weight: 700;
+    font-size: var(--ls-text-sm);
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    font-family: inherit;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.40);
+    border: 1px solid rgba(0,0,0,0.22);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.42),
+                0 2px 5px rgba(0,0,0,0.18);
+    text-decoration: none !important;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+    .btn-pin::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 52%;
+        background: linear-gradient(to bottom,
+            rgba(255,255,255,0.42) 0%,
+            rgba(255,255,255,0.08) 100%);
+        border-radius: var(--ls-r-m) var(--ls-r-m) 0 0;
+        pointer-events: none;
+    }
+
+/* Azul — agregar / confirmar */
+.btn-pin-shelf {
+    background: linear-gradient(to bottom,
+        var(--ls-blue-1) 0%, var(--ls-blue-2) 50%, var(--ls-blue-3) 100%);
+    color: #fff !important;
+}
+    .btn-pin-shelf:hover {
+        background: linear-gradient(to bottom, #80c0ff 0%, #4090f0 50%, #3070c0 100%);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.52),
+                    0 0 10px rgba(100,180,255,0.55), 0 2px 5px rgba(0,0,0,0.22);
+        transform: translateY(-1px);
+        color: #fff !important;
+    }
+    .btn-pin-shelf:active {
+        background: linear-gradient(to bottom,
+            var(--ls-blue-3) 0%, var(--ls-blue-2) 50%, var(--ls-blue-1) 100%);
+        box-shadow: inset 0 2px 5px rgba(0,0,0,0.32);
+        transform: translateY(1px);
+    }
+
+/* Verde — reseñar / editar */
+.btn-pin-review {
+    background: linear-gradient(to bottom,
+        var(--ls-green-1) 0%, var(--ls-green-2) 50%, var(--ls-green-3) 100%);
+    color: #fff !important;
+}
+    .btn-pin-review:hover {
+        background: linear-gradient(to bottom, #80e090 0%, #50b060 50%, #409050 100%);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.52),
+                    0 0 10px rgba(100,220,130,0.55), 0 2px 5px rgba(0,0,0,0.22);
+        transform: translateY(-1px);
+        color: #fff !important;
+    }
+    .btn-pin-review:active {
+        background: linear-gradient(to bottom,
+            var(--ls-green-3) 0%, var(--ls-green-2) 50%, var(--ls-green-1) 100%);
+        box-shadow: inset 0 2px 5px rgba(0,0,0,0.32);
+        transform: translateY(1px);
+    }
+
+/* Naranja — continuar leyendo */
+.btn-pin-continue {
+    background: linear-gradient(to bottom,
+        var(--ls-orange-1) 0%, var(--ls-orange-2) 50%, var(--ls-orange-3) 100%);
+    color: #fff !important;
+    flex: none;
+    padding: 5px 14px;
+}
+    .btn-pin-continue:hover {
+        background: linear-gradient(to bottom, #ffb070 0%, #f09050 50%, #d07040 100%);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.52),
+                    0 0 10px rgba(255,160,90,0.55), 0 2px 5px rgba(0,0,0,0.22);
+        transform: translateY(-1px);
+        color: #fff !important;
+    }
+    .btn-pin-continue:active {
+        background: linear-gradient(to bottom,
+            var(--ls-orange-3) 0%, var(--ls-orange-2) 50%, var(--ls-orange-1) 100%);
+        box-shadow: inset 0 2px 5px rgba(0,0,0,0.32);
+        transform: translateY(1px);
+    }
+
+/* Rojo — quitar / eliminar */
+.btn-pin-remove {
+    background: linear-gradient(to bottom,
+        var(--ls-red-1) 0%, var(--ls-red-2) 50%, var(--ls-red-3) 100%);
+    color: #fff !important;
+}
+    .btn-pin-remove:hover {
+        background: linear-gradient(to bottom, #f89090 0%, #e05050 50%, #c04040 100%);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.52),
+                    0 0 10px rgba(220,80,80,0.55), 0 2px 5px rgba(0,0,0,0.22);
+        transform: translateY(-1px);
+        color: #fff !important;
+    }
+    .btn-pin-remove:active {
+        background: linear-gradient(to bottom,
+            var(--ls-red-3) 0%, var(--ls-red-2) 50%, var(--ls-red-1) 100%);
+        box-shadow: inset 0 2px 5px rgba(0,0,0,0.32);
+        transform: translateY(1px);
+    }
+
+/* =============================================
+   NAVBAR — botón usuario (dropdown)
+   ============================================= */
+.navbar .btn-outline-secondary {
+    background: linear-gradient(to bottom,
+        rgba(255,255,255,0.60) 0%,
+        rgba(200,228,255,0.32) 100%);
+    border: 1px solid rgba(255,255,255,0.72);
+    border-radius: var(--ls-r-pill);
+    color: var(--ls-ink-navy) !important;
+    font-weight: 700;
+    font-size: var(--ls-text-sm);
+    text-shadow: 0 1px 0 rgba(255,255,255,0.80);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.88),
+                0 2px 6px rgba(60,120,200,0.18);
+    transition: all 0.2s ease;
+}
+    .navbar .btn-outline-secondary:hover {
+        background: linear-gradient(to bottom,
+            rgba(255,255,255,0.78) 0%,
+            rgba(180,220,255,0.48) 100%);
+        border-color: rgba(100,180,255,0.65);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.95),
+                    0 4px 12px rgba(60,120,200,0.26);
+        transform: translateY(-1px);
+        color: var(--ls-ink-navy) !important;
+    }
+    .navbar .btn-outline-secondary:active,
+    .navbar .btn-outline-secondary.show {
+        transform: translateY(1px);
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.12);
+        color: var(--ls-ink-navy) !important;
+    }
+    .navbar .btn-outline-secondary:focus-visible {
+        outline: 2px solid rgba(100,180,255,0.60);
+        outline-offset: 2px;
+    }
+
+/* =============================================
+   ADMIN NAV LINK — color consistente
+   ============================================= */
+.navbar .nav-link.nav-admin {
+    background: linear-gradient(to bottom,
+        var(--ls-orange-1) 0%, var(--ls-orange-2) 50%, var(--ls-orange-3) 100%);
+    color: #fff !important;
+}
+
 #vanta-bg {
     position: fixed;
     top: 0;
@@ -84,7 +375,7 @@ main.pb-3 {
     margin: 0 3px;
     padding: 7px 18px !important;
     font-weight: 700;
-    font-size: 0.88rem;
+    font-size: 0.92rem;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.50), inset 0 -1px 0 rgba(0, 0, 0, 0.10), 0 2px 6px rgba(0, 0, 0, 0.20);
     transition: all 0.2s ease;
@@ -184,7 +475,7 @@ main.pb-3 {
 }
 
 /* =========================================
-         RESPONSIVE: M�VILES
+         RESPONSIVE: M�VILES
    ========================================= */
 @media (max-width: 768px) {
     .navbar .btn-outline-success {
@@ -345,7 +636,7 @@ main.pb-3 {
 .footer-links li {
     margin-bottom: 2px;
     padding-left: 0.2rem;
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     line-height: 1.2;
 }
 
@@ -354,7 +645,7 @@ main.pb-3 {
     font-weight: 700;
     text-decoration: none;
     transition: all 0.2s ease;
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     display: inline;
     line-height: 1.2;
 }
@@ -476,7 +767,7 @@ p a[href*="Create"] {
     }
 
     .table thead th {
-        font-size: 11px;
+        font-size: 0.78rem;
         font-weight: 800;
         letter-spacing: 0.08em;
         text-transform: uppercase;
@@ -509,7 +800,7 @@ p a[href*="Create"] {
         }
 
     .table tbody td {
-        font-size: 0.88rem;
+        font-size: 0.95rem;
         font-weight: 600;
         color: #1a3a5c;
         padding: 10px 16px;
@@ -632,9 +923,9 @@ p a[href*="Create"] {
 }
 
     .form-group .control-label {
-        font-size: 11px;
+        font-size: 0.78rem;
         font-weight: 800;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.06em;
         text-transform: uppercase;
         color: #1a5a8a;
         text-shadow: 0 1px 0 rgba(255,255,255,0.70);
@@ -646,7 +937,7 @@ p a[href*="Create"] {
         border-bottom: 1px solid rgba(80,150,210,0.55);
         border-radius: 12px;
         padding: 9px 14px;
-        font-size: 0.88rem;
+        font-size: 0.95rem;
         font-weight: 600;
         color: #1a3a5c;
         box-shadow: inset 0 2px 5px rgba(100,170,220,0.10), inset 0 1px 0 rgba(255,255,255,0.82), 0 1px 3px rgba(80,160,220,0.08);
@@ -685,7 +976,7 @@ select.form-control {
 }
 
 .form-group .text-danger {
-    font-size: 11px;
+    font-size: 0.78rem;
     font-weight: 600;
     color: #c0484a;
     text-shadow: 0 1px 0 rgba(255,255,255,0.60);
