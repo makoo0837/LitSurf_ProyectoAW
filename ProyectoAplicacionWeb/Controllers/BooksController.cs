@@ -450,10 +450,23 @@ namespace ProyectoAplicacionWeb.Controllers
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var book = await _context.Books.FindAsync(id);
+            if (book == null)
+                return RedirectToAction(nameof(Index));
 
-            if (book != null)
-                _context.Books.Remove(book);
+            // Remove all child records that reference this book before deleting
+            var activities = _context.Activities.Where(a => a.BookId == id);
+            _context.Activities.RemoveRange(activities);
 
+            var reviews = _context.Reviews.Where(r => r.BookId == id);
+            _context.Reviews.RemoveRange(reviews);
+
+            var shelfBooks = _context.ShelfBooks.Where(s => s.BookId == id);
+            _context.ShelfBooks.RemoveRange(shelfBooks);
+
+            var userBooks = _context.UserBooks.Where(u => u.BookId == id);
+            _context.UserBooks.RemoveRange(userBooks);
+
+            _context.Books.Remove(book);
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
