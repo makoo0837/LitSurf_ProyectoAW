@@ -1,104 +1,212 @@
-﻿@model ProyectoAplicacionWeb.Models.DTO.BooksCreateDTO;
-
+@model ProyectoAplicacionWeb.Models.DTO.BooksCreateDTO
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Nuevo libro";
+    <link rel="stylesheet" href="~/css/estiloAdmin.css" asp-append-version="true" />
 }
 
-<h1>Create</h1>
+<div class="adm-form-wrap">
 
-<h4>Book</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
+    <!-- Header -->
+    <div class="adm-header">
+        <div>
+            <h1 class="adm-title">Nuevo libro</h1>
+            <p class="adm-sub">Añadir libro al catálogo</p>
+        </div>
+        <div class="adm-header-actions">
+            <a asp-action="Index" class="btn-adm btn-adm-ghost">Volver</a>
+        </div>
+    </div>
+
+    <!-- ISBN Autofill Section -->
+    <div class="adm-panel">
+        <p class="isbn-panel-title">Buscar por ISBN (autocompletar campos)</p>
+        <div class="isbn-search-row">
+            <input type="text" id="isbnLookup" class="isbn-input"
+                   placeholder="Ingresar ISBN para autocompletar..."
+                   onkeydown="if(event.key==='Enter'){ event.preventDefault(); lookupIsbnCreate(); }" />
+            <button type="button" class="btn-adm btn-adm-blue" onclick="lookupIsbnCreate()" id="btnLookup">
+                Autocompletar
+            </button>
+        </div>
+        <div id="isbnPreview"></div>
+    </div>
+
+    <!-- Book Form -->
+    <div class="adm-panel">
         <form asp-action="Create" method="post">
-            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+            <div asp-validation-summary="ModelOnly" class="adm-error-msg" style="margin-bottom:14px;"></div>
 
-            <div class="form-group">
-                <label asp-for="BookName"></label>
-                <input asp-for="BookName" class="form-control" />
-                <span asp-validation-for="BookName" class="text-danger"></span>
+            <div class="adm-form-grid">
+
+                <div class="adm-field adm-form-full">
+                    <label class="adm-label" asp-for="BookName">Título</label>
+                    <input asp-for="BookName" class="adm-input" id="fldTitle" placeholder="Título del libro" />
+                    <span asp-validation-for="BookName" class="adm-error-msg"></span>
+                </div>
+
+                <div class="adm-field">
+                    <label class="adm-label" asp-for="AuthorId">Autor</label>
+                    <select asp-for="AuthorId" class="adm-select" id="fldAuthor" asp-items="ViewBag.AuthorId">
+                        <option value="">-- Seleccionar autor --</option>
+                    </select>
+                    <span asp-validation-for="AuthorId" class="adm-error-msg"></span>
+                </div>
+
+                <div class="adm-field">
+                    <label class="adm-label" asp-for="GenreId">Género</label>
+                    <select asp-for="GenreId" class="adm-select" asp-items="ViewBag.GenreId">
+                        <option value="">-- Seleccionar género --</option>
+                    </select>
+                    <span asp-validation-for="GenreId" class="adm-error-msg"></span>
+                </div>
+
+                <div class="adm-field">
+                    <label class="adm-label" asp-for="EditorialId">Editorial</label>
+                    <select asp-for="EditorialId" class="adm-select" id="fldEditorial" asp-items="ViewBag.EditorialId">
+                        <option value="">-- Sin editorial --</option>
+                    </select>
+                    <span asp-validation-for="EditorialId" class="adm-error-msg"></span>
+                </div>
+
+                <div class="adm-field">
+                    <label class="adm-label" asp-for="LanguageId">Idioma</label>
+                    <select asp-for="LanguageId" class="adm-select" asp-items="ViewBag.LanguageId">
+                        <option value="">-- Sin idioma --</option>
+                    </select>
+                    <span asp-validation-for="LanguageId" class="adm-error-msg"></span>
+                </div>
+
+                <div class="adm-field">
+                    <label class="adm-label" asp-for="Pages">Páginas</label>
+                    <input asp-for="Pages" class="adm-input" id="fldPages" type="number" min="1" placeholder="Núm. de páginas" />
+                    <span asp-validation-for="Pages" class="adm-error-msg"></span>
+                </div>
+
+                <div class="adm-field">
+                    <label class="adm-label" asp-for="PublishingDate">Fecha de publicación</label>
+                    <input asp-for="PublishingDate" class="adm-input" type="date" />
+                    <span asp-validation-for="PublishingDate" class="adm-error-msg"></span>
+                </div>
+
+                <div class="adm-field">
+                    <label class="adm-label" asp-for="Edition">Edición</label>
+                    <input asp-for="Edition" class="adm-input" placeholder="Ej. Primera edición" />
+                    <span asp-validation-for="Edition" class="adm-error-msg"></span>
+                </div>
+
+                <div class="adm-field">
+                    <label class="adm-label" asp-for="Isbn">ISBN</label>
+                    <input asp-for="Isbn" class="adm-input" id="fldIsbn" placeholder="ISBN-13 o ISBN-10" />
+                    <span asp-validation-for="Isbn" class="adm-error-msg"></span>
+                </div>
+
+                <div class="adm-field adm-form-full">
+                    <label class="adm-label" asp-for="Cover">URL de portada</label>
+                    <input asp-for="Cover" class="adm-input" id="fldCover" placeholder="https://..." />
+                    <span asp-validation-for="Cover" class="adm-error-msg"></span>
+                </div>
+
+                <div class="adm-field adm-form-full">
+                    <label class="adm-label" asp-for="Description">Descripción</label>
+                    <textarea asp-for="Description" class="adm-textarea" placeholder="Sinopsis del libro..."></textarea>
+                    <span asp-validation-for="Description" class="adm-error-msg"></span>
+                </div>
+
             </div>
 
-            <div class="form-group">
-                <label asp-for="Description"></label>
-                <input asp-for="Description" class="form-control" />
-                <span asp-validation-for="Description" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="Pages"></label>
-                <input asp-for="Pages" class="form-control" type="number" min="1" />
-                <span asp-validation-for="Pages" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="AuthorId"></label>
-                <select asp-for="AuthorId" class="form-control" asp-items="ViewBag.AuthorId">
-                    <option value="">-- Seleccionar autor --</option>
-                </select>
-                <span asp-validation-for="AuthorId" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="GenreId"></label>
-                <select asp-for="GenreId" class="form-control" asp-items="ViewBag.GenreId">
-                    <option value="">-- Seleccionar género --</option>
-                </select>
-                <span asp-validation-for="GenreId" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="EditorialId"></label>
-                <select asp-for="EditorialId" class="form-control" asp-items="ViewBag.EditorialId">
-                    <option value="">-- Seleccionar editorial (opcional) --</option>
-                </select>
-                <span asp-validation-for="EditorialId" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="LanguageId"></label>
-                <select asp-for="LanguageId" class="form-control" asp-items="ViewBag.LanguageId">
-                    <option value="">-- Seleccionar idioma (opcional) --</option>
-                </select>
-                <span asp-validation-for="LanguageId" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="PublishingDate"></label>
-                <input asp-for="PublishingDate" class="form-control" type="date" />
-                <span asp-validation-for="PublishingDate" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="Edition"></label>
-                <input asp-for="Edition" class="form-control" />
-                <span asp-validation-for="Edition" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="Isbn"></label>
-                <input asp-for="Isbn" class="form-control" />
-                <span asp-validation-for="Isbn" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="Cover"></label>
-                <input asp-for="Cover" class="form-control" />
-                <span asp-validation-for="Cover" class="text-danger"></span>
-            </div>
-
-            <div class="form-group mt-3">
-                <button type="submit" class="btn btn-primary">Guardar</button>
-                <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+            <div style="display:flex;gap:10px;margin-top:20px;">
+                <button type="submit" class="btn-adm btn-adm-green">Guardar libro</button>
+                <a asp-action="Index" class="btn-adm btn-adm-ghost">Cancelar</a>
             </div>
         </form>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        let _isbnData = null;
+
+        function escHtml(s) {
+            const d = document.createElement('div');
+            d.textContent = s || '';
+            return d.innerHTML;
+        }
+
+        async function lookupIsbnCreate() {
+            const isbn    = document.getElementById('isbnLookup').value.trim();
+            const preview = document.getElementById('isbnPreview');
+            const btn     = document.getElementById('btnLookup');
+            if (!isbn) return;
+
+            btn.textContent = 'Buscando...';
+            btn.disabled    = true;
+            preview.innerHTML = '';
+            _isbnData = null;
+
+            try {
+                const res  = await fetch('/Books/GetOrCreateFromIsbn?isbn=' + encodeURIComponent(isbn));
+                const data = await res.json();
+
+                if (data.error) {
+                    preview.innerHTML = `<div class="isbn-error">${escHtml(data.error)}</div>`;
+                } else {
+                    _isbnData = data;
+                    const coverHtml = data.cover
+                        ? `<img src="${escHtml(data.cover)}" alt="Portada" />`
+                        : '?';
+                    const metaParts = [];
+                    if (data.authorName)    metaParts.push(escHtml(data.authorName));
+                    if (data.editorialName) metaParts.push(escHtml(data.editorialName));
+                    if (data.pages)         metaParts.push(data.pages + ' págs.');
+
+                    preview.innerHTML = `
+                        <div class="isbn-result">
+                            <div class="isbn-thumb">${coverHtml}</div>
+                            <div class="isbn-info">
+                                <div class="isbn-book-title">${escHtml(data.title || 'Sin título')}</div>
+                                <div class="isbn-book-meta">${metaParts.join(' &bull; ')}</div>
+                                <button type="button" class="btn-adm btn-adm-blue btn-adm-sm" onclick="fillForm()">
+                                    Usar estos datos
+                                </button>
+                            </div>
+                        </div>`;
+                }
+            } catch (e) {
+                preview.innerHTML = `<div class="isbn-error">Error al conectar con el servicio externo.</div>`;
+            } finally {
+                btn.textContent = 'Autocompletar';
+                btn.disabled    = false;
+            }
+        }
+
+        function fillForm() {
+            const data = _isbnData;
+            if (!data) return;
+
+            if (data.title) document.getElementById('fldTitle').value = data.title;
+            if (data.pages) document.getElementById('fldPages').value = data.pages;
+            if (data.cover) document.getElementById('fldCover').value = data.cover;
+            if (data.isbn)  document.getElementById('fldIsbn').value  = data.isbn;
+
+            if (data.authorId) {
+                const sel = document.getElementById('fldAuthor');
+                if (!sel.querySelector(`option[value="${data.authorId}"]`)) {
+                    sel.add(new Option(data.authorName, data.authorId));
+                }
+                sel.value = data.authorId;
+            }
+
+            if (data.editorialId) {
+                const sel = document.getElementById('fldEditorial');
+                if (!sel.querySelector(`option[value="${data.editorialId}"]`)) {
+                    sel.add(new Option(data.editorialName, data.editorialId));
+                }
+                sel.value = data.editorialId;
+            }
+
+            document.getElementById('isbnPreview').innerHTML = '';
+            document.getElementById('isbnLookup').value = '';
+        }
+    </script>
 }

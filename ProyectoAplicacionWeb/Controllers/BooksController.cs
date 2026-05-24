@@ -57,9 +57,86 @@ namespace ProyectoAplicacionWeb.Controllers
                     Isbn = b.Isbn,
                     Pages = b.Pages
                 })
+                .OrderBy(b => b.BookName)
                 .ToListAsync();
 
             return View(books);
+        }
+
+        // AJAX: look up ISBN without modifying the database
+        [HttpGet]
+        public async Task<IActionResult> LookupIsbn(string isbn)
+        {
+            if (string.IsNullOrWhiteSpace(isbn))
+                return Json(new { error = "Ingresa un ISBN válido." });
+
+            var result = await _openLibrary.GetBookByIsbnAsync(isbn);
+            if (result == null)
+                return Json(new { error = $"No se encontró información para el ISBN: {isbn}" });
+
+            return Json(new
+            {
+                title     = result.Title,
+                author    = result.Author,
+                publisher = result.Publisher,
+                pages     = result.Pages,
+                cover     = result.CoverUrl,
+                isbn      = result.Isbn ?? isbn
+            });
+        }
+
+        // AJAX: look up ISBN and find-or-create Author + Editorial, return IDs for form autofill
+        [HttpGet]
+        public async Task<IActionResult> GetOrCreateFromIsbn(string isbn)
+        {
+            if (string.IsNullOrWhiteSpace(isbn))
+                return Json(new { error = "Ingresa un ISBN válido." });
+
+            var result = await _openLibrary.GetBookByIsbnAsync(isbn);
+            if (result == null)
+                return Json(new { error = $"No se encontró información para el ISBN: {isbn}" });
+
+            int authorId = 0;
+            string authorName = result.Author ?? "";
+            if (!string.IsNullOrWhiteSpace(authorName))
+            {
+                var author = await _context.Authors
+                    .FirstOrDefaultAsync(a => a.AuthorName == authorName);
+                if (author == null)
+                {
+                    author = new Author { AuthorName = authorName };
+                    _context.Authors.Add(author);
+                    await _context.SaveChangesAsync();
+                }
+                authorId = author.AuthorId;
+            }
+
+            int editorialId = 0;
+            string editorialName = result.Publisher ?? "";
+            if (!string.IsNullOrWhiteSpace(editorialName))
+            {
+                var editorial = await _context.Editorials
+                    .FirstOrDefaultAsync(e => e.EditorialName == editorialName);
+                if (editorial == null)
+                {
+                    editorial = new Editorial { EditorialName = editorialName };
+                    _context.Editorials.Add(editorial);
+                    await _context.SaveChangesAsync();
+                }
+                editorialId = editorial.EditorialId;
+            }
+
+            return Json(new
+            {
+                title         = result.Title,
+                authorId,
+                authorName,
+                editorialId,
+                editorialName,
+                pages         = result.Pages,
+                cover         = result.CoverUrl,
+                isbn          = result.Isbn ?? isbn
+            });
         }
 
         // GET: Books/Details/5

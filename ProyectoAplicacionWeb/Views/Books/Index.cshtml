@@ -1,49 +1,245 @@
-﻿@model IEnumerable<ProyectoAplicacionWeb.Models.DTO.BookIndexDto>
-
+@model IEnumerable<ProyectoAplicacionWeb.Models.DTO.BookIndexDto>
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Libros - Admin";
+    <link rel="stylesheet" href="~/css/estiloAdmin.css" asp-append-version="true" />
+    int total = Model.Count();
 }
 
-<h1>Index</h1>
+<div class="adm-wrap">
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>Portada</th>
-            <th>Título</th>
-            <th>Autor</th>
-            <th>Género</th>
-            <th>Editorial</th>
-            <th>Idioma</th>
-            <th>ISBN</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
+    <!-- Header -->
+    <div class="adm-header">
+        <div>
+            <h1 class="adm-title">Catálogo de libros</h1>
+            <p class="adm-sub">@total @(total == 1 ? "libro registrado" : "libros registrados")</p>
+        </div>
+        <div class="adm-header-actions">
+            <button type="button" class="btn-adm btn-adm-blue" onclick="toggleIsbnPanel()">
+                Buscar por ISBN
+            </button>
+            <a asp-action="Create" class="btn-adm btn-adm-green">
+                + Nuevo libro
+            </a>
+        </div>
+    </div>
+
+    <!-- ISBN Search Panel -->
+    <div class="adm-panel" id="isbnPanel" style="display:none;">
+        <p class="isbn-panel-title">Buscar libro por ISBN</p>
+        <div class="isbn-search-row">
+            <input type="text" id="isbnInput" class="isbn-input"
+                   placeholder="Ingresar ISBN (ej. 9780140449136)"
+                   onkeydown="if(event.key==='Enter') searchIsbn()" />
+            <button type="button" class="btn-adm btn-adm-blue" onclick="searchIsbn()" id="btnIsbnSearch">
+                Buscar
+            </button>
+        </div>
+        <div id="isbnResult"></div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="adm-filter-bar">
+        <input type="text" id="filterText" class="adm-filter-text"
+               placeholder="Filtrar por título, autor o ISBN..."
+               oninput="applyFilters()" />
+        <select id="filterGenre" class="adm-filter-select" onchange="applyFilters()">
+            <option value="">Todos los géneros</option>
+        </select>
+        <select id="filterLanguage" class="adm-filter-select" onchange="applyFilters()">
+            <option value="">Todos los idiomas</option>
+        </select>
+        <button type="button" class="btn-adm btn-adm-ghost" onclick="clearFilters()">
+            Limpiar
+        </button>
+    </div>
+
+    <!-- Books Table -->
+    <div class="adm-table-wrap">
+        @if (!Model.Any())
         {
-            <tr>
-                <td>
-                    @if (!string.IsNullOrEmpty(item.Cover))
-                    {
-                        <img src="@item.Cover" width="50" height="70" />
-                    }
-                </td>
-                <td>@item.BookName</td>
-                <td>@item.AuthorName</td>      
-                <td>@item.GenreName</td>       
-                <td>@item.EditorialName</td>
-                <td>@item.LanguageName</td>
-                <td>@item.Isbn</td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@item.BookId">Edit</a> |
-                    <a asp-action="Details" asp-route-id="@item.BookId">Details</a> |
-                    <a asp-action="Delete" asp-route-id="@item.BookId">Delete</a>
-                </td>
-            </tr>
+            <div class="adm-no-results">No hay libros en el catálogo.</div>
         }
-    </tbody>
-</table>
+        else
+        {
+            <table class="adm-table">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>Título</th>
+                        <th>Autor</th>
+                        <th>Género</th>
+                        <th>Editorial</th>
+                        <th>Idioma</th>
+                        <th>ISBN</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="booksBody">
+                    @foreach (var item in Model)
+                    {
+                        <tr data-title="@item.BookName.ToLower()"
+                            data-author="@item.AuthorName.ToLower()"
+                            data-isbn="@(item.Isbn?.ToLower() ?? "")"
+                            data-genre="@item.GenreName.ToLower()"
+                            data-language="@item.LanguageName.ToLower()">
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.Cover))
+                                {
+                                    <img src="@item.Cover" class="adm-cover-img" alt="@item.BookName" />
+                                }
+                                else
+                                {
+                                    <div class="adm-cover-ph">?</div>
+                                }
+                            </td>
+                            <td style="font-weight:700;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                @item.BookName
+                            </td>
+                            <td>@item.AuthorName</td>
+                            <td>@item.GenreName</td>
+                            <td>@item.EditorialName</td>
+                            <td>@item.LanguageName</td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.Isbn))
+                                {
+                                    <span class="adm-isbn-badge">@item.Isbn</span>
+                                }
+                                else
+                                {
+                                    <span style="color:rgba(30,50,80,0.35);font-size:0.8rem;">—</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="adm-cell-actions">
+                                    <a asp-action="Edit" asp-route-id="@item.BookId"
+                                       class="btn-adm btn-adm-amber btn-adm-sm">
+                                        Editar
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.BookId"
+                                       class="btn-adm btn-adm-red btn-adm-sm">
+                                        Eliminar
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div class="adm-no-results" id="noResults" style="display:none;">
+                No se encontraron libros con los filtros aplicados.
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // ── Filters ────────────────────────────────────────────────
+    function applyFilters() {
+        const text     = document.getElementById('filterText').value.toLowerCase().trim();
+        const genre    = document.getElementById('filterGenre').value;
+        const language = document.getElementById('filterLanguage').value;
+        let visible = 0;
+        document.querySelectorAll('#booksBody tr').forEach(row => {
+            const matchText  = !text    || (row.dataset.title + ' ' + row.dataset.author + ' ' + row.dataset.isbn).includes(text);
+            const matchGenre = !genre   || row.dataset.genre === genre;
+            const matchLang  = !language || row.dataset.language === language;
+            const show = matchText && matchGenre && matchLang;
+            row.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+        const noRes = document.getElementById('noResults');
+        if (noRes) noRes.style.display = (visible === 0) ? '' : 'none';
+    }
+
+    function clearFilters() {
+        document.getElementById('filterText').value    = '';
+        document.getElementById('filterGenre').value   = '';
+        document.getElementById('filterLanguage').value = '';
+        applyFilters();
+    }
+
+    function populateFilters() {
+        const genres    = new Set();
+        const languages = new Set();
+        document.querySelectorAll('#booksBody tr').forEach(row => {
+            if (row.dataset.genre)    genres.add(row.dataset.genre);
+            if (row.dataset.language) languages.add(row.dataset.language);
+        });
+        const gSel = document.getElementById('filterGenre');
+        const lSel = document.getElementById('filterLanguage');
+        [...genres].sort().forEach(g => gSel.add(new Option(g.charAt(0).toUpperCase() + g.slice(1), g)));
+        [...languages].sort().forEach(l => lSel.add(new Option(l.charAt(0).toUpperCase() + l.slice(1), l)));
+    }
+
+    // ── ISBN Panel ─────────────────────────────────────────────
+    function toggleIsbnPanel() {
+        const panel = document.getElementById('isbnPanel');
+        const open  = panel.style.display !== 'none';
+        panel.style.display = open ? 'none' : '';
+        if (!open) document.getElementById('isbnInput').focus();
+    }
+
+    function escHtml(s) {
+        const d = document.createElement('div');
+        d.textContent = s || '';
+        return d.innerHTML;
+    }
+
+    async function searchIsbn() {
+        const isbn = document.getElementById('isbnInput').value.trim();
+        const resultDiv = document.getElementById('isbnResult');
+        const btn = document.getElementById('btnIsbnSearch');
+        if (!isbn) return;
+
+        btn.textContent = 'Buscando...';
+        btn.disabled = true;
+        resultDiv.innerHTML = '';
+
+        try {
+            const res  = await fetch('/Books/LookupIsbn?isbn=' + encodeURIComponent(isbn));
+            const data = await res.json();
+
+            if (data.error) {
+                resultDiv.innerHTML = `<div class="isbn-error">${escHtml(data.error)}</div>`;
+            } else {
+                const coverHtml = data.cover
+                    ? `<img src="${escHtml(data.cover)}" alt="Portada" />`
+                    : '?';
+                const pagesStr  = data.pages ? ` &bull; ${data.pages} págs.` : '';
+                const pubStr    = data.publisher
+                    ? `<div style="font-size:0.78rem;color:#5a8ab0;font-weight:600;margin-bottom:10px;">${escHtml(data.publisher)}</div>`
+                    : '';
+                const addUrl =
+                    '/Books/AgregarDesdeIsbn' +
+                    '?titulo='    + encodeURIComponent(data.title     || '') +
+                    '&autor='     + encodeURIComponent(data.author    || '') +
+                    '&editorial=' + encodeURIComponent(data.publisher || '') +
+                    '&paginas='   + (data.pages || 0) +
+                    '&portada='   + encodeURIComponent(data.cover     || '') +
+                    '&isbn='      + encodeURIComponent(data.isbn      || isbn);
+
+                resultDiv.innerHTML = `
+                    <div class="isbn-result">
+                        <div class="isbn-thumb">${coverHtml}</div>
+                        <div class="isbn-info">
+                            <div class="isbn-book-title">${escHtml(data.title || 'Sin título')}</div>
+                            <div class="isbn-book-meta">${escHtml(data.author || 'Autor desconocido')}${pagesStr}</div>
+                            ${pubStr}
+                            <a href="${addUrl}" class="btn-adm btn-adm-green btn-adm-sm">
+                                Agregar este libro
+                            </a>
+                        </div>
+                    </div>`;
+            }
+        } catch (e) {
+            resultDiv.innerHTML = `<div class="isbn-error">Error al conectar con el servicio externo.</div>`;
+        } finally {
+            btn.textContent = 'Buscar';
+            btn.disabled = false;
+        }
+    }
+
+    populateFilters();
+</script>
+}
